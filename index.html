@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestor de Finanzas</title>
+    <link rel="stylesheet" href="estilos.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Gestor de Finanzas Personales</h1>
+    </header>
+    <nav
+      class="navegacion-secciones"
+      role="tablist"
+      aria-label="Secciones del gestor financiero"
+    >
+      <button
+        id="tabMovimientos"
+        class="pestana"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panelMovimientos"
+        tabindex="0"
+      >
+        Movimientos
+      </button>
+      <button
+        id="tabPlanificacion"
+        class="pestana"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panelPlanificacion"
+        tabindex="-1"
+      >
+        Planificación
+      </button>
+    </nav>
+    <main>
+      <section
+        id="panelMovimientos"
+        role="tabpanel"
+        aria-labelledby="tabMovimientos"
+        tabindex="0"
+      >
+        <section class="historial resumen-finanzas">
+          <section class="movimientos" aria-label="Resumen de movimientos">
+            <div class="resumen-item ingreso">
+              <span class="etiqueta">Ingreso:</span>
+              <span id="totalIngresos">$0.00</span>
+            </div>
+            <div class="resumen-item gasto">
+              <span class="etiqueta">Gasto:</span>
+              <span id="totalEgresos">$0.00</span>
+            </div>
+          </section>
+          <div class="separador" aria-hidden="true"></div>
+          <section class="resumen-item restante" aria-label="Dinero restante">
+            <span class="etiqueta">Restante:</span>
+            <span id="balance">$0.00</span>
+          </section>
+        </section>
+        <details class="acordeon-movimientos">
+          <summary>Movimientos</summary>
+          <div class="contenido-movimientos">
+            <p id="sinMovimientos" class="sin-movimientos">
+              Aún no hay movimientos registrados.
+            </p>
+            <ul
+              id="listaMovimientos"
+              class="lista-movimientos"
+              aria-live="polite"
+            ></ul>
+            <div id="accionesEliminacion" class="acciones-eliminacion" hidden>
+              <span id="estadoSeleccion" aria-live="polite">
+                Selecciona uno o más movimientos.
+              </span>
+              <button
+                id="confirmarEliminacion"
+                class="boton-destructivo"
+                type="button"
+                disabled
+              >
+                Eliminar seleccionados
+              </button>
+            </div>
+          </div>
+        </details>
+        <div class="botones-acciones">
+          <button
+            id="nuevaTransaccion"
+            class="boton-accion boton-accion--agregar"
+            title="Agregar movimiento/transacción"
+            aria-label="Agregar movimiento/transacción"
+          >
+            +
+          </button>
+          <button
+            id="eliminarTransaccion"
+            class="boton-accion boton-accion--eliminar boton-destructivo"
+            title="Seleccionar movimientos para eliminar"
+            aria-label="Seleccionar movimientos para eliminar"
+          >
+            -
+          </button>
+        </div>
+      </section>
+      <section
+        id="panelPlanificacion"
+        class="panel-planificacion"
+        role="tabpanel"
+        aria-labelledby="tabPlanificacion"
+        tabindex="0"
+        hidden
+      >
+        <h2>Planificación</h2>
+        <p>Aquí podrás planificar y organizar mejor el uso de tu dinero.</p>
+        <button
+          id="nuevaPlanificacion"
+          class="boton-accion boton-accion--agregar boton-nueva-planificacion"
+          type="button"
+          title="Crear una planificación"
+          aria-label="Crear una planificación"
+        >
+          +
+        </button>
+        <section
+          class="lista-planificaciones"
+          aria-label="Planificaciones de esta sesión"
+        >
+          <p id="estadoPlanificaciones" aria-live="polite">
+            Aún no hay planificaciones creadas en esta sesión.
+          </p>
+          <div
+            id="planificacionesGuardadas"
+            class="tarjetas-planificaciones"
+          ></div>
+        </section>
+      </section>
+    </main>
+
+    <dialog
+      id="modalNuevaPlanificacion"
+      class="modal-planificacion"
+      aria-labelledby="tituloNuevaPlanificacion"
+      aria-describedby="descripcionNuevaPlanificacion"
+    >
+      <h2 id="tituloNuevaPlanificacion">Nueva planificación</h2>
+      <p id="descripcionNuevaPlanificacion">
+        Elige el mes y cómo quieres organizar los ingresos esperados.
+      </p>
+      <form id="formularioNuevaPlanificacion" class="form-planificacion">
+        <div class="campo-planificacion">
+          <label for="mesPlanificacion">¿A qué mes corresponde?</label>
+          <select id="mesPlanificacion" name="mes" required>
+            <option value="">Selecciona un mes</option>
+            <option value="1">Enero</option>
+            <option value="2">Febrero</option>
+            <option value="3">Marzo</option>
+            <option value="4">Abril</option>
+            <option value="5">Mayo</option>
+            <option value="6">Junio</option>
+            <option value="7">Julio</option>
+            <option value="8">Agosto</option>
+            <option value="9">Septiembre</option>
+            <option value="10">Octubre</option>
+            <option value="11">Noviembre</option>
+            <option value="12">Diciembre</option>
+          </select>
+        </div>
+        <div class="campo-planificacion">
+          <label for="anioPlanificacion">Año</label>
+          <input
+            id="anioPlanificacion"
+            name="anio"
+            type="number"
+            step="1"
+            required
+          />
+        </div>
+        <fieldset class="grupo-tandas">
+          <legend>
+            ¿Quieres dividir la planificación en tandas según cuándo recibes tus
+            ingresos?
+          </legend>
+          <label class="opcion-tanda">
+            <input type="radio" name="dividirTandas" value="no" checked />
+            <span> No, organizar el mes completo</span>
+          </label>
+          <label class="opcion-tanda">
+            <input type="radio" name="dividirTandas" value="si" />
+            <span>Sí, separar por cada ingreso esperado</span>
+          </label>
+          <p class="ayuda-tandas">
+            Por ejemplo, una tanda para el salario y otra para el aguinaldo.
+          </p>
+        </fieldset>
+        <div class="botones-formulario-planificacion">
+          <button
+            id="cancelarNuevaPlanificacion"
+            class="boton-destructivo"
+            type="button"
+          >
+            Cancelar
+          </button>
+          <button id="continuarPlanificacion" type="submit">Continuar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="editorPlanificacion"
+      class="modal-planificacion modal-editor-planificacion"
+      aria-labelledby="tituloEditorPlanificacion"
+      aria-describedby="descripcionEditorPlanificacion"
+    >
+      <h2 id="tituloEditorPlanificacion">Preparar planificación</h2>
+      <p id="periodoEditorPlanificacion" class="periodo-editor"></p>
+      <p id="descripcionEditorPlanificacion">
+        Añade los ingresos y los conceptos que quieras incluir.
+      </p>
+      <form id="formularioEditorPlanificacion">
+        <div id="tablasTandas" class="tablas-tandas"></div>
+        <button
+          id="agregarTanda"
+          class="boton-agregar-tanda"
+          type="button"
+          aria-label="Agregar tanda"
+          title="Agregar tanda"
+          hidden
+        >
+          + Agregar tanda
+        </button>
+        <div class="botones-editor-planificacion">
+          <button
+            id="cancelarEditorPlanificacion"
+            class="boton-destructivo"
+            type="button"
+          >
+            <span>Cerrar</span>
+          </button>
+          <button id="guardarPlanificacion" type="submit">
+            Guardar planificación
+          </button>
+        </div>
+        <p
+          id="errorEditorPlanificacion"
+          class="mensaje-error-planificacion"
+          role="alert"
+          hidden
+        ></p>
+      </form>
+    </dialog>
+
+    <dialog
+      id="detallePlanificacion"
+      class="modal-detalle-planificacion"
+      aria-labelledby="tituloDetallePlanificacion"
+      aria-describedby="periodoDetallePlanificacion"
+    >
+      <header class="encabezado-detalle-planificacion">
+        <div>
+          <h2 id="tituloDetallePlanificacion">Detalle de planificación</h2>
+          <p id="periodoDetallePlanificacion"></p>
+        </div>
+        <button
+          id="cerrarDetallePlanificacion"
+          class="boton-destructivo"
+          type="button"
+          aria-label="Cerrar detalle"
+        >
+          Cerrar
+        </button>
+      </header>
+      <div
+        id="contenidoDetallePlanificacion"
+        class="contenido-detalle-planificacion"
+      ></div>
+    </dialog>
+
+    <dialog
+      id="modalConfirmacionEliminarTanda"
+      class="modal-confirmacion"
+      aria-labelledby="tituloConfirmacionEliminarTanda"
+      aria-describedby="mensajeConfirmacionEliminarTanda"
+    >
+      <h2 id="tituloConfirmacionEliminarTanda">¿Eliminar esta tanda?</h2>
+      <p id="mensajeConfirmacionEliminarTanda">
+        Se eliminarán todos sus conceptos. Esta acción no se puede deshacer.
+      </p>
+      <div class="botones-confirmacion">
+        <button
+          id="cancelarConfirmacionEliminarTanda"
+          class="boton-destructivo"
+          type="button"
+        >
+          No, conservar tanda
+        </button>
+        <button
+          id="confirmarEliminarTanda"
+          class="boton-destructivo"
+          type="button"
+        >
+          Sí, eliminar tanda
+        </button>
+      </div>
+    </dialog>
+
+    <dialog
+      id="modalConfirmacionEliminacion"
+      class="modal-confirmacion"
+      aria-labelledby="tituloConfirmacionEliminacion"
+      aria-describedby="mensajeConfirmacionEliminacion"
+    >
+      <h2 id="tituloConfirmacionEliminacion">¿Eliminar movimientos?</h2>
+      <p id="mensajeConfirmacionEliminacion">
+        Esta acción no se puede deshacer.
+      </p>
+      <div class="botones-confirmacion">
+        <button
+          id="cancelarEliminacion"
+          class="boton-destructivo"
+          type="button"
+        >
+          No, conservar
+        </button>
+        <button
+          id="aceptarEliminacion"
+          class="boton-destructivo"
+          type="button"
+        >
+          Sí, eliminar
+        </button>
+      </div>
+    </dialog>
+
+    <div id="contenedor"></div>
+    <script src="script.js"></script>
+    <script src="movimientos.js"></script>
+    <script src="planificacion.js"></script>
+  </body>
+</html>
