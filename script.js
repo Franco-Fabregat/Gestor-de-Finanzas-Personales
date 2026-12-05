@@ -1,4 +1,32 @@
 const pestanas = [...document.querySelectorAll('[role="tab"]')];
+const pantallaBienvenida = document.getElementById("pantallaBienvenida");
+const botonEntrar = document.getElementById("entrarAplicacion");
+const aplicacion = document.getElementById("aplicacion");
+
+let entradaIniciada = false;
+let temporizadorBienvenida;
+
+const entrarEnLaAplicacion = () => {
+  if (entradaIniciada) {
+    return;
+  }
+
+  entradaIniciada = true;
+  window.clearTimeout(temporizadorBienvenida);
+  pantallaBienvenida.classList.add("is-closing");
+
+  window.setTimeout(() => {
+    pantallaBienvenida.hidden = true;
+    document.body.classList.remove("bienvenida-activa");
+    aplicacion.removeAttribute("inert");
+    aplicacion.removeAttribute("aria-hidden");
+    document.getElementById("tabMovimientos").focus();
+  }, 300);
+};
+
+botonEntrar.addEventListener("click", entrarEnLaAplicacion);
+botonEntrar.focus();
+temporizadorBienvenida = window.setTimeout(entrarEnLaAplicacion, 2400);
 
 const activarPestana = (pestanaActiva) => {
   document.dispatchEvent(

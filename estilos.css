@@ -6,6 +6,126 @@ body {
   color: #222;
 }
 
+body.bienvenida-activa {
+  overflow: hidden;
+}
+
+.pantalla-bienvenida {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 15% 15%, #fff 0, transparent 42%),
+    linear-gradient(135deg, #f8fcff 0%, #e8f5ff 52%, #d8edfc 100%);
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+.pantalla-bienvenida[hidden] {
+  display: none;
+}
+
+.pantalla-bienvenida.is-closing {
+  opacity: 0;
+}
+
+.tarjeta-bienvenida {
+  width: min(100%, 560px);
+  box-sizing: border-box;
+  padding: clamp(28px, 7vw, 56px);
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 24px 70px rgb(61 116 156 / 14%);
+  text-align: center;
+  animation: aparecer-bienvenida 450ms ease-out both;
+}
+
+.marca-bienvenida {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  margin: 0 auto 24px;
+  border-radius: 20px;
+  background: #e7f4ff;
+  color: #2874a6;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.etiqueta-bienvenida {
+  margin: 0 0 12px;
+  color: #39799f;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tarjeta-bienvenida h1 {
+  margin: 0;
+  color: #18384d;
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.15;
+}
+
+.objetivo-bienvenida {
+  max-width: 430px;
+  margin: 18px auto 28px;
+  color: #536b7b;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.boton-bienvenida {
+  min-width: 150px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #2874a6;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.boton-bienvenida:hover {
+  transform: translateY(-1px);
+  background: #205f8a;
+}
+
+.boton-bienvenida:focus-visible {
+  outline: 3px solid #18384d;
+  outline-offset: 3px;
+}
+
+@keyframes aparecer-bienvenida {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-bienvenida,
+  .pantalla-bienvenida,
+  .boton-bienvenida {
+    animation: none;
+    transition: none;
+  }
+}
+
 header {
   text-align: center;
   margin-bottom: 24px;

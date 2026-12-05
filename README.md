@@ -6,6 +6,8 @@ Este proyecto es una pequeña aplicación web para registrar transacciones finan
 
 Hasta la actualidad, la aplicación funciona como una práctica de lógica en JavaScript, manipulación del DOM y manejo de formularios con validación básica.
 
+Al entrar a la página se muestra una presentación breve con el nombre y el objetivo del proyecto, en tonos blancos y celestes. Se puede acceder con el botón “Entrar” o esperar a que la presentación avance automáticamente; se muestra de nuevo al abrir o recargar la página.
+
 ## ¿Qué hace el proyecto?
 
 Actualmente la aplicación permite:

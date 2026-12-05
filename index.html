@@ -6,7 +6,29 @@
     <title>Gestor de Finanzas</title>
     <link rel="stylesheet" href="estilos.css" />
   </head>
-  <body>
+  <body class="bienvenida-activa">
+    <section
+      id="pantallaBienvenida"
+      class="pantalla-bienvenida"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloBienvenida"
+      aria-describedby="objetivoBienvenida"
+    >
+      <div class="tarjeta-bienvenida">
+        <span class="marca-bienvenida" aria-hidden="true">↗</span>
+        <p class="etiqueta-bienvenida">Finanzas personales, con claridad</p>
+        <h1 id="tituloBienvenida">Gestor de Finanzas</h1>
+        <p id="objetivoBienvenida" class="objetivo-bienvenida">
+          Organiza tus ingresos y gastos, planifica tus objetivos y explora
+          distintos escenarios para tomar decisiones con más confianza.
+        </p>
+        <button id="entrarAplicacion" class="boton-bienvenida" type="button">
+          Entrar
+        </button>
+      </div>
+    </section>
+    <div id="aplicacion" inert aria-hidden="true">
     <header>
       <h1>Gestor de Finanzas Personales</h1>
     </header>
@@ -337,6 +359,7 @@
     </dialog>
 
     <div id="contenedor"></div>
+    </div>
     <script src="script.js"></script>
     <script src="movimientos.js"></script>
     <script src="planificacion.js"></script>
