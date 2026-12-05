@@ -4,7 +4,6 @@ const botonEntrar = document.getElementById("entrarAplicacion");
 const aplicacion = document.getElementById("aplicacion");
 
 let entradaIniciada = false;
-let temporizadorBienvenida;
 
 const entrarEnLaAplicacion = () => {
   if (entradaIniciada) {
@@ -12,7 +11,6 @@ const entrarEnLaAplicacion = () => {
   }
 
   entradaIniciada = true;
-  window.clearTimeout(temporizadorBienvenida);
   pantallaBienvenida.classList.add("is-closing");
 
   window.setTimeout(() => {
@@ -26,7 +24,6 @@ const entrarEnLaAplicacion = () => {
 
 botonEntrar.addEventListener("click", entrarEnLaAplicacion);
 botonEntrar.focus();
-temporizadorBienvenida = window.setTimeout(entrarEnLaAplicacion, 2400);
 
 const activarPestana = (pestanaActiva) => {
   document.dispatchEvent(
