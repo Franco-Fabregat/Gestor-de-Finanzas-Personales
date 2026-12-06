@@ -6,6 +6,8 @@ Este proyecto es una aplicación web sencilla para registrar ingresos y gastos, 
 
 La aplicación está hecha con HTML, CSS y JavaScript vanilla; no requiere dependencias ni un proceso de compilación. Los movimientos, las planificaciones y sus escenarios se guardan en el almacenamiento local del navegador (`localStorage`) y permanecen disponibles al volver a abrir la app en el mismo navegador y dispositivo.
 
+Todos los importes se ingresan en pesos uruguayos (UYU). La conversión desde otras monedas es una posible mejora futura; para mantener cálculos verificables, se debería conservar el importe y la moneda originales junto con el tipo de cambio aplicado y su fecha.
+
 Al entrar a la página se muestra una presentación con el nombre y el objetivo del proyecto, en tonos blancos y celestes. Para continuar, el usuario pulsa el botón “Entrar”; la presentación aparece de nuevo al abrir o recargar la página.
 
 La guía de Ayuda se puede abrir desde la presentación o desde el encabezado de la aplicación, visible tanto en Movimientos como en Planificación. Explica términos financieros y funciones de cada sección, y ofrece instrucciones para completar los campos de registro de movimientos y planificación.
@@ -92,6 +94,7 @@ Próximamente se pueden agregar las siguientes mejoras:
 - Añadir edición de transacciones ya registradas.
 - Agregar filtros por tipo, fecha o descripción.
 - Implementar un historial más completo con categorías o fechas.
+- Permitir registrar importes en otras monedas y convertirlos a UYU con un tipo de cambio identificado por fecha.
 
 ## Nota Importante
 

@@ -207,7 +207,7 @@ function agregarTransaccion() {
   const contenedor = document.getElementById("contenedor");
   // Formulario de transacción
   formulario.innerHTML = `
-    <label for="cantidad">Cantidad:</label>
+    <label for="cantidad">Cantidad (UYU):</label>
     <input type="number" id="cantidad" placeholder="0.00" title="La cantidad es en base a la moneda local, UYU" min="0.01" step="0.01">
     <label for="tipo">Tipo:</label>
     <select id="tipo" required>

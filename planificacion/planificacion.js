@@ -147,7 +147,7 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   celdaConcepto.dataset.label = "Concepto";
   celdaTipo.dataset.label = "Tipo";
   celdaPrioridad.dataset.label = "Prioridad";
-  celdaMonto.dataset.label = "Importe";
+  celdaMonto.dataset.label = "Importe (UYU)";
   celdaAccion.dataset.label = "Acción";
 
   const concepto = document.createElement("input");
@@ -199,7 +199,7 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   monto.step = "0.01";
   monto.required = true;
   monto.placeholder = "0.00";
-  monto.setAttribute("aria-label", "Importe");
+  monto.setAttribute("aria-label", "Importe en pesos uruguayos (UYU)");
 
   if (conceptoExistente) {
     fila.dataset.conceptoId = conceptoExistente.id;
@@ -300,7 +300,13 @@ const agregarTablaTanda = (idTanda = null) => {
     crearFilaConcepto(cuerpoTabla);
   });
 
-  ["Concepto", "Tipo", "Prioridad", "Importe", "Acciones"].forEach((texto) => {
+  [
+    "Concepto",
+    "Tipo",
+    "Prioridad",
+    "Importe (UYU)",
+    "Acciones",
+  ].forEach((texto) => {
     const celda = document.createElement("th");
     celda.scope = "col";
     celda.textContent = texto;
@@ -331,7 +337,7 @@ const prepararEditor = (dividirEnTandas) => {
   elementoPlanificacionEnEdicion = null;
   tituloEditorPlanificacion.textContent = "Preparar planificación";
   descripcionEditorPlanificacion.textContent =
-    "Añade los ingresos y los conceptos que quieras incluir.";
+    "Añade ingresos y conceptos; todos los importes se expresan en pesos uruguayos (UYU).";
   guardarPlanificacion.textContent = "Guardar planificación";
   errorEditorPlanificacion.hidden = true;
   errorEditorPlanificacion.textContent = "";
@@ -1008,7 +1014,7 @@ const abrirEditorEscenario = (planBase) => {
     copiarPlanificacionParaComparacion(planBase);
   tituloEditorPlanificacion.textContent = `Crear escenario de ${mostrarPeriodo(planBase)}`;
   descripcionEditorPlanificacion.textContent =
-    "Edita esta copia; la planificación original no cambiará.";
+    "Edita esta copia; la planificación original no cambiará. Los importes se expresan en pesos uruguayos (UYU).";
   guardarPlanificacion.textContent = "Guardar escenario";
   botonAgregarTanda.hidden = false;
   cargarPlanificacionEnEditor(planBase);
@@ -1028,7 +1034,7 @@ const abrirEditorPlanificacion = (plan, planBase = null) => {
     ? `Editar ${plan.nombre}`
     : `Editar planificación · ${mostrarPeriodo(plan)}`;
   descripcionEditorPlanificacion.textContent =
-    "Los cambios se aplicarán solo después de confirmarlos.";
+    "Los cambios se aplicarán solo después de confirmarlos. Los importes se expresan en pesos uruguayos (UYU).";
   guardarPlanificacion.textContent = "Guardar cambios";
   botonAgregarTanda.hidden = false;
   cargarPlanificacionEnEditor(plan);
