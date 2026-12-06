@@ -4,9 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gestor de Finanzas</title>
-    <link rel="stylesheet" href="estilos.css" />
+    <link rel="stylesheet" href="comunes/estilos.css" />
+    <link rel="stylesheet" href="movimientos/estilos.css" />
+    <link rel="stylesheet" href="planificacion/estilos.css" />
   </head>
   <body class="bienvenida-activa">
+    <!-- Presentación inicial -->
     <section
       id="pantallaBienvenida"
       class="pantalla-bienvenida"
@@ -23,14 +26,171 @@
           Organiza tus ingresos y gastos, planifica tus objetivos y explora
           distintos escenarios para tomar decisiones con más confianza.
         </p>
-        <button id="entrarAplicacion" class="boton-bienvenida" type="button">
-          Entrar
-        </button>
+        <div class="acciones-bienvenida">
+          <button id="entrarAplicacion" class="boton-bienvenida" type="button">
+            Entrar
+          </button>
+          <button
+            id="abrirAyudaBienvenida"
+            class="boton-ayuda boton-ayuda--bienvenida"
+            type="button"
+            aria-label="Abrir ayuda"
+            title="Ayuda"
+          >
+            Ayuda
+          </button>
+        </div>
       </div>
     </section>
+    <!-- Ayuda compartida -->
+    <dialog
+      id="modalAyuda"
+      class="modal-ayuda"
+      aria-labelledby="tituloAyuda"
+      aria-describedby="descripcionAyuda"
+    >
+      <header class="encabezado-ayuda">
+        <div>
+          <p class="etiqueta-bienvenida">Guía rápida</p>
+          <h2 id="tituloAyuda">Ayuda</h2>
+        </div>
+        <button
+          id="cerrarAyuda"
+          class="boton-cerrar-ayuda boton-destructivo"
+          type="button"
+          aria-label="Cerrar ayuda"
+        >
+          ×
+        </button>
+      </header>
+      <p id="descripcionAyuda" class="descripcion-ayuda">
+        Significado de los términos y cómo funciona cada sección.
+      </p>
+      <div class="contenido-ayuda">
+        <details class="tema-ayuda" open>
+          <summary>Ingresos, gastos y restante</summary>
+          <div>
+            <p>
+              <strong>Ingreso:</strong> dinero que recibes. En Movimientos es
+              dinero ya recibido; en Planificación puede ser un ingreso que
+              esperas recibir.
+            </p>
+            <p>
+              <strong>Gasto o egreso:</strong> dinero que sale para pagar algo,
+              cumplir un compromiso o destinarlo a un objetivo.
+            </p>
+            <p>
+              <strong>Restante:</strong> ingresos menos gastos. En una
+              planificación por tandas, el saldo que queda se acumula y pasa a
+              la tanda siguiente.
+            </p>
+          </div>
+        </details>
+        <details class="tema-ayuda">
+          <summary>Movimientos y planificaciones</summary>
+          <div>
+            <p>
+              <strong>Movimiento:</strong> un ingreso o gasto que registras en
+              la sección Movimientos para llevar un control de tu actividad.
+            </p>
+            <p>
+              <strong>Planificación:</strong> una proyección para organizar el
+              dinero esperado. No modifica los movimientos.
+            </p>
+            <p>
+              <strong>Tanda:</strong> una parte de la planificación, útil para
+              separar el dinero según cuándo recibes tus ingresos.
+            </p>
+          </div>
+        </details>
+        <details class="tema-ayuda">
+          <summary>Cómo registrar un movimiento</summary>
+          <div>
+            <p>
+              <strong>Cantidad:</strong> escribe un importe positivo, sin
+              agregar el símbolo de moneda. Puedes usar decimales.
+            </p>
+            <p>
+              <strong>Tipo:</strong> selecciona si el dinero es un ingreso que
+              recibiste o un gasto que pagaste.
+            </p>
+            <p>
+              <strong>Descripción:</strong> indica brevemente de dónde vino el
+              ingreso o en qué consistió el gasto, por ejemplo “Salario” o
+              “Compra del supermercado”.
+            </p>
+          </div>
+        </details>
+        <details class="tema-ayuda">
+          <summary>Cómo completar una planificación</summary>
+          <div>
+            <p>
+              <strong>Mes y año:</strong> selecciona el periodo que quieres
+              organizar. Elige si quieres dividirlo en tandas para separar los
+              ingresos que recibes en distintos momentos.
+            </p>
+            <p>
+              <strong>Concepto:</strong> escribe el nombre de cada ingreso,
+              gasto, deuda o meta que quieres incluir, como “Salario”,
+              “Alquiler” o “Ahorro”.
+            </p>
+            <p>
+              <strong>Tipo o categoría:</strong> identifica qué representa el
+              concepto. Selecciona “Ingreso esperado” para dinero que esperas
+              recibir; para los demás, elige la categoría correspondiente.
+            </p>
+            <p>
+              <strong>Prioridad:</strong> para los egresos, elige “Esencial”,
+              “Importante” o “Flexible”. En las vistas guardadas se ordenan por
+              prioridad; el formulario conserva el orden en que los ingresaste.
+            </p>
+            <p>
+              <strong>Importe:</strong> escribe cuánto dinero corresponde a
+              ese concepto como un número positivo, sin el símbolo de moneda.
+              Usa “+ Agregar concepto” para incluir más filas.
+            </p>
+          </div>
+        </details>
+        <details class="tema-ayuda">
+          <summary>Categoría, prioridad y escenarios</summary>
+          <div>
+            <p>
+              <strong>Categoría:</strong> indica qué clase de concepto es, por
+              ejemplo gasto fijo, deuda, ahorro o compra.
+            </p>
+            <p>
+              <strong>Prioridad:</strong> indica qué tan importante es un
+              egreso: esencial, importante o flexible. En las vistas, los
+              ingresos aparecen primero y después los egresos según prioridad.
+            </p>
+            <p>
+              <strong>Escenario comparativo:</strong> una copia de la
+              planificación que permite probar cambios sin alterar el plan
+              original.
+            </p>
+          </div>
+        </details>
+        <p class="nota-ayuda">
+          Los movimientos, las planificaciones y los escenarios son temporales
+          por ahora; al recargar la página se borran.
+        </p>
+      </div>
+    </dialog>
+    <!-- Aplicación: encabezado y navegación compartidos -->
     <div id="aplicacion" inert aria-hidden="true">
-      <header>
+      <header class="encabezado-aplicacion">
         <h1>Gestor de Finanzas Personales</h1>
+        <button
+          id="abrirAyudaAplicacion"
+          class="boton-ayuda"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="modalAyuda"
+          aria-label="Abrir ayuda"
+          title="Ayuda"
+        >
+          ? Ayuda
+        </button>
       </header>
       <nav
         class="navegacion-secciones"
@@ -61,6 +221,7 @@
         </button>
       </nav>
       <main>
+        <!-- Sección Movimientos -->
         <section
           id="panelMovimientos"
           role="tabpanel"
@@ -129,6 +290,7 @@
             </button>
           </div>
         </section>
+        <!-- Sección Planificación -->
         <section
           id="panelPlanificacion"
           class="panel-planificacion"
@@ -163,6 +325,7 @@
         </section>
       </main>
 
+      <!-- Diálogos de Planificación -->
       <dialog
         id="modalNuevaPlanificacion"
         class="modal-planificacion"
@@ -232,6 +395,7 @@
         </form>
       </dialog>
 
+      <!-- Editor de Planificación -->
       <dialog
         id="editorPlanificacion"
         class="modal-planificacion modal-editor-planificacion"
@@ -276,6 +440,7 @@
         </form>
       </dialog>
 
+      <!-- Detalle de Planificación -->
       <dialog
         id="detallePlanificacion"
         class="modal-detalle-planificacion"
@@ -302,6 +467,7 @@
         ></div>
       </dialog>
 
+      <!-- Confirmaciones de Planificación -->
       <dialog
         id="modalConfirmacionEliminarTanda"
         class="modal-confirmacion"
@@ -330,6 +496,29 @@
         </div>
       </dialog>
 
+      <dialog
+        id="modalConfirmacionPlanificacion"
+        class="modal-confirmacion"
+        aria-labelledby="tituloConfirmacionPlanificacion"
+        aria-describedby="mensajeConfirmacionPlanificacion"
+      >
+        <h2 id="tituloConfirmacionPlanificacion"></h2>
+        <p id="mensajeConfirmacionPlanificacion"></p>
+        <div class="botones-confirmacion">
+          <button
+            id="cancelarConfirmacionPlanificacion"
+            class="boton-destructivo"
+            type="button"
+          ></button>
+          <button
+            id="aceptarConfirmacionPlanificacion"
+            class="boton-confirmacion-aceptar"
+            type="button"
+          ></button>
+        </div>
+      </dialog>
+
+      <!-- Confirmación de eliminación de Movimientos -->
       <dialog
         id="modalConfirmacionEliminacion"
         class="modal-confirmacion"
@@ -360,8 +549,8 @@
 
       <div id="contenedor"></div>
     </div>
-    <script src="script.js"></script>
-    <script src="movimientos.js"></script>
-    <script src="planificacion.js"></script>
+    <script src="comunes/navegacion.js"></script>
+    <script src="movimientos/movimientos.js"></script>
+    <script src="planificacion/planificacion.js"></script>
   </body>
 </html>

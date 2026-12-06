@@ -192,8 +192,6 @@ const validarTransaccion = (cantidad, descripcion) => {
 
   if (!descripcionLimpia) {
     errores.push("La descripción no puede estar vacía.");
-  } else if (!/^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]+$/.test(descripcionLimpia)) {
-    errores.push("La descripción solo puede contener letras y espacios.");
   }
 
   return errores;
@@ -213,7 +211,7 @@ function agregarTransaccion() {
     </select>
     <label for="descripcion">Descripción:</label>
     <input type="text" id="descripcion" placeholder="Descripción...">
-    <p id="mensajeError" style="color: red; margin: 0; font-size: 14px;"></p>
+    <p id="mensajeError" class="mensaje-error-movimientos" role="alert"></p>
     <button type="submit">Agregar</button>
     <button type="button" id="cancelar" class="boton-destructivo">Cancelar</button>
   `;
@@ -328,10 +326,3 @@ document.getElementById("aceptarEliminacion").addEventListener("click", () => {
   eliminarMovimientosSeleccionados();
 });
 
-// Propuesta futura de validación del formulario
-// - La validación debería aplicarse antes de guardar la transacción.
-// - Para la cantidad: verificar que el valor exista y sea mayor que 0.
-// - Para la descripción: comprobar que no esté vacía y que solo contenga caracteres permitidos.
-// - Se puede usar una expresión regular simple para evitar números o símbolos no deseados.
-// - Si la validación falla, no se debe agregar la fila ni cerrar el modal; en su lugar, mostrar un mensaje de error en el formulario.
-// - El select de tipo no necesita validación extra porque ya solo permite Ingreso o Gasto.

@@ -2,8 +2,19 @@ const pestanas = [...document.querySelectorAll('[role="tab"]')];
 const pantallaBienvenida = document.getElementById("pantallaBienvenida");
 const botonEntrar = document.getElementById("entrarAplicacion");
 const aplicacion = document.getElementById("aplicacion");
+const modalAyuda = document.getElementById("modalAyuda");
 
 let entradaIniciada = false;
+
+document
+  .getElementById("abrirAyudaBienvenida")
+  .addEventListener("click", () => modalAyuda.showModal());
+document
+  .getElementById("abrirAyudaAplicacion")
+  .addEventListener("click", () => modalAyuda.showModal());
+document
+  .getElementById("cerrarAyuda")
+  .addEventListener("click", () => modalAyuda.close());
 
 const entrarEnLaAplicacion = () => {
   if (entradaIniciada) {
@@ -23,7 +34,7 @@ const entrarEnLaAplicacion = () => {
 };
 
 botonEntrar.addEventListener("click", entrarEnLaAplicacion);
-botonEntrar.focus();
+botonEntrar.focus({ preventScroll: true });
 
 const activarPestana = (pestanaActiva) => {
   document.dispatchEvent(
