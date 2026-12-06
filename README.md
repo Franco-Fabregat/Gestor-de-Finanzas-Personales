@@ -4,7 +4,7 @@
 
 Este proyecto es una aplicación web sencilla para registrar ingresos y gastos, consultar sus totales y balance, y preparar planificaciones financieras con escenarios comparativos.
 
-La aplicación está hecha con HTML, CSS y JavaScript vanilla; no requiere dependencias ni un proceso de compilación. Los datos se mantienen en memoria y se pierden al recargar la página.
+La aplicación está hecha con HTML, CSS y JavaScript vanilla; no requiere dependencias ni un proceso de compilación. Los movimientos, las planificaciones y sus escenarios se guardan en el almacenamiento local del navegador (`localStorage`) y permanecen disponibles al volver a abrir la app en el mismo navegador y dispositivo.
 
 Al entrar a la página se muestra una presentación con el nombre y el objetivo del proyecto, en tonos blancos y celestes. Para continuar, el usuario pulsa el botón “Entrar”; la presentación aparece de nuevo al abrir o recargar la página.
 
@@ -60,9 +60,9 @@ La aplicación busca ofrecer una forma simple de registrar movimientos financier
 
 La sección permite crear planificaciones financieras independientes para proyectar ingresos y distribuir el dinero entre compromisos y objetivos. Estas proyecciones no registran movimientos reales ni modifican el historial de la sección Movimientos.
 
-Al crear una planificación se eligen el mes, el año y si se organiza el plan en tandas según los ingresos esperados. El editor permite agregar conceptos con categoría, prioridad e importe, además de agregar o eliminar tandas con confirmación. Al guardar, la planificación aparece en una tarjeta durante la sesión actual. Se mantiene solo en memoria: al recargar o cerrar la página, desaparece.
+Al crear una planificación se eligen el mes, el año y si se organiza el plan en tandas según los ingresos esperados. El editor permite agregar conceptos con categoría, prioridad e importe, además de agregar o eliminar tandas con confirmación. Al guardar, la planificación aparece en una tarjeta y se conserva al recargar o cerrar la página.
 
-El formulario conserva el orden en que se agregan los conceptos. Al presentar cada tanda en la tarjeta de planificación o en el ticket, se muestran primero los ingresos y luego los egresos esenciales, importantes y flexibles; los conceptos con la misma prioridad conservan su orden de ingreso. Cada planificación puede originar varios escenarios comparativos. Crear un escenario abre una copia editable, sin modificar la planificación base. El resumen muestra los conceptos agregados, eliminados o modificados, el restante final del escenario y su variación frente al original. El detalle conserva el formato de ticket y el restante acumulado por tanda. Los escenarios también son temporales y desaparecen al recargar la página.
+El formulario conserva el orden en que se agregan los conceptos. Al presentar cada tanda en la tarjeta de planificación o en el ticket, se muestran primero los ingresos y luego los egresos esenciales, importantes y flexibles; los conceptos con la misma prioridad conservan su orden de ingreso. Cada planificación puede originar varios escenarios comparativos. Crear un escenario abre una copia editable, sin modificar la planificación base. El resumen muestra los conceptos agregados, eliminados o modificados, el restante final del escenario y su variación frente al original. El detalle conserva el formato de ticket y el restante acumulado por tanda. Los escenarios se guardan junto a su planificación.
 
 Las planificaciones y sus escenarios se pueden editar desde un botón con lápiz. Los cambios se revisan en el editor y requieren confirmación antes de aplicarse; cancelar descarta el borrador. También se pueden eliminar con el botón “×” y una confirmación. Al eliminar una planificación se eliminan también sus escenarios. Si se edita una planificación base, sus escenarios conservan sus propios datos y se comparan con la versión actualizada de la base.
 
@@ -78,17 +78,17 @@ Las recomendaciones podrían mostrarse en avisos rectangulares dentro de la pant
 
 - `index.html`: punto de entrada, mantiene el marcado y los diálogos de la aplicación.
 - `comunes/`: navegación compartida y estilos de bienvenida, ayuda y elementos comunes.
+- `storage.js`: carga y guarda los datos versionados de la app en `localStorage`.
 - `movimientos/`: lógica y estilos de la sección Movimientos.
 - `planificacion/`: lógica y estilos de Planificación y escenarios comparativos.
-- `storage.js`: archivo vacío reservado; no se carga ni se usa actualmente.
 
-La aplicación puede abrirse directamente desde `index.html` o publicarse como sitio estático, sin servidor ni herramientas de compilación.
+La aplicación puede abrirse directamente desde `index.html` o publicarse como sitio estático, sin servidor ni herramientas de compilación. Los datos son locales a ese navegador y dispositivo; borrar los datos del sitio o usar otro navegador puede hacer que dejen de estar disponibles.
 
 ## Implementaciones próximas
 
 Próximamente se pueden agregar las siguientes mejoras:
 
-- Guardar los movimientos reales en localStorage para que no se pierdan al recargar la página.
+- Añadir exportación e importación de copias de seguridad.
 - Añadir edición de transacciones ya registradas.
 - Agregar filtros por tipo, fecha o descripción.
 - Implementar un historial más completo con categorías o fechas.

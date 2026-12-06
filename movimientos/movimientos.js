@@ -1,7 +1,9 @@
 const nuevaEntrada = document.getElementById("nuevaTransaccion");
 const botonEliminar = document.getElementById("eliminarTransaccion");
 const botonConfirmarEliminacion = document.getElementById("confirmarEliminacion");
-const historialInternoDeTransacciones = [];
+const almacenamientoFinanzas = window.gestorFinanzasStorage;
+const historialInternoDeTransacciones =
+  almacenamientoFinanzas.obtenerMovimientos();
 const listaMovimientos = document.getElementById("listaMovimientos");
 const mensajeSinMovimientos = document.getElementById("sinMovimientos");
 const acordeonMovimientos = document.querySelector(".acordeon-movimientos");
@@ -151,6 +153,9 @@ const eliminarMovimientosSeleccionados = () => {
     }
   }
 
+  almacenamientoFinanzas.guardarMovimientos(
+    historialInternoDeTransacciones,
+  );
   modoEliminacionActivo = false;
   movimientosSeleccionados.clear();
   nuevaEntrada.disabled = false;
@@ -247,6 +252,9 @@ function agregarTransaccion() {
     };
 
     historialInternoDeTransacciones.push(nuevaTransaccion);
+    almacenamientoFinanzas.guardarMovimientos(
+      historialInternoDeTransacciones,
+    );
     renderizarMovimientos();
     actualizarResumen();
 
@@ -305,6 +313,10 @@ const actualizarResumen = () => {
 nuevaEntrada.addEventListener("click", agregarTransaccion);
 
 botonEliminar.addEventListener("click", cambiarModoEliminacion);
+if (!almacenamientoFinanzas.disponible) {
+  nuevaEntrada.disabled = true;
+  botonEliminar.disabled = true;
+}
 document.addEventListener("seccion-cambiada", (event) => {
   if (
     event.detail.panel === "panelPlanificacion" &&
@@ -325,4 +337,7 @@ document.getElementById("aceptarEliminacion").addEventListener("click", () => {
   modalConfirmacionEliminacion.close();
   eliminarMovimientosSeleccionados();
 });
+
+renderizarMovimientos();
+actualizarResumen();
 

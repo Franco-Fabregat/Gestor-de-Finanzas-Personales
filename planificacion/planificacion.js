@@ -92,7 +92,9 @@ const formatoMontoPlanificacion = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-let planificacionesTemporales = [];
+const almacenamientoPlanificacion = window.gestorFinanzasStorage;
+let planificacionesTemporales =
+  almacenamientoPlanificacion.obtenerPlanificaciones();
 let editorDivididoEnTandas = false;
 let planBaseEscenarioEnEdicion = null;
 let instantaneaBaseEscenarioEnEdicion = null;
@@ -867,6 +869,9 @@ const solicitarEliminarPlanificacion = (plan) => {
       planificacionesTemporales = planificacionesTemporales.filter(
         (planificacion) => planificacion !== plan,
       );
+      almacenamientoPlanificacion.guardarPlanificaciones(
+        planificacionesTemporales,
+      );
       renderizarPlanificaciones();
     },
   });
@@ -882,6 +887,9 @@ const solicitarEliminarEscenario = (escenario, planBase) => {
     alAceptar: () => {
       planBase.escenarios = planBase.escenarios.filter(
         (elemento) => elemento !== escenario,
+      );
+      almacenamientoPlanificacion.guardarPlanificaciones(
+        planificacionesTemporales,
       );
       renderizarPlanificaciones();
     },
@@ -907,6 +915,9 @@ const guardarEdicionConfirmada = (planActualizado, edicion) => {
   elementoPlanificacionEnEdicion = null;
   planBaseEscenarioEnEdicion = null;
   instantaneaBaseEscenarioEnEdicion = null;
+  almacenamientoPlanificacion.guardarPlanificaciones(
+    planificacionesTemporales,
+  );
   renderizarPlanificaciones();
   editorPlanificacion.close();
 };
@@ -961,6 +972,7 @@ const guardarPlanificacionActual = (event) => {
     plan.escenarios = [];
     planificacionesTemporales.push(plan);
   }
+  almacenamientoPlanificacion.guardarPlanificaciones(planificacionesTemporales);
   planBaseEscenarioEnEdicion = null;
   instantaneaBaseEscenarioEnEdicion = null;
   renderizarPlanificaciones();
@@ -1026,6 +1038,9 @@ const abrirEditorPlanificacion = (plan, planBase = null) => {
 botonNuevaPlanificacion.addEventListener("click", () => {
   modalNuevaPlanificacion.showModal();
 });
+if (!almacenamientoPlanificacion.disponible) {
+  botonNuevaPlanificacion.disabled = true;
+}
 
 document
   .getElementById("cancelarNuevaPlanificacion")
