@@ -353,7 +353,7 @@ const actualizarResumen = () => {
 
 const guiaMovimientosYaVista = () => {
   try {
-    return window.sessionStorage.getItem(claveGuiaMovimientos) === "vista";
+    return window.localStorage.getItem(claveGuiaMovimientos) !== null;
   } catch (error) {
     console.error(
       "No se pudo consultar el estado de la guía de movimientos.",
@@ -363,9 +363,9 @@ const guiaMovimientosYaVista = () => {
   }
 };
 
-const marcarGuiaMovimientosVista = () => {
+const guardarEstadoGuiaMovimientos = (estado) => {
   try {
-    window.sessionStorage.setItem(claveGuiaMovimientos, "vista");
+    window.localStorage.setItem(claveGuiaMovimientos, estado);
   } catch (error) {
     console.error(
       "No se pudo guardar el estado de la guía de movimientos.",
@@ -389,6 +389,15 @@ const obtenerObjetivosGuiaMovimientos = () => {
       : [];
   }
   return [];
+};
+
+const vistaMovilGuiaMovimientos = () =>
+  window.matchMedia("(max-width: 600px)").matches;
+
+const limpiarPosicionTarjetaGuiaMovimientos = () => {
+  ["left", "top", "right", "bottom"].forEach((propiedad) =>
+    guiaInteractivaMovimientos.style.removeProperty(propiedad),
+  );
 };
 
 const renderizarGuiaMovimientos = () => {
@@ -452,10 +461,14 @@ const renderizarGuiaMovimientos = () => {
     objetivo.classList.add("resaltado-guia-movimientos"),
   );
   objetivosResaltadosMovimientos = objetivos;
-  window.gestorFinanzasGuia.colocarTarjeta(
-    guiaInteractivaMovimientos,
-    objetivos,
-  );
+  if (vistaMovilGuiaMovimientos()) {
+    limpiarPosicionTarjetaGuiaMovimientos();
+  } else {
+    window.gestorFinanzasGuia.colocarTarjeta(
+      guiaInteractivaMovimientos,
+      objetivos,
+    );
+  }
 };
 
 const finalizarDemostracionMovimientos = (formulario) => {
@@ -464,7 +477,7 @@ const finalizarDemostracionMovimientos = (formulario) => {
     .getElementById("panelMovimientos")
     .appendChild(guiaInteractivaMovimientos);
   cerrarModal(formulario, contenedorTransaccion);
-  marcarGuiaMovimientosVista();
+  guardarEstadoGuiaMovimientos("completada");
   estadoGuiaMovimientos = "final";
   renderizarGuiaMovimientos();
 };
@@ -483,7 +496,12 @@ const volverAlInicioDemostracionMovimientos = (formulario) => {
 const iniciarDemostracionMovimientos = () => {
   pasoGuiaMovimientos = 2;
   agregarTransaccion(true);
-  contenedorTransaccion.appendChild(guiaInteractivaMovimientos);
+  const formulario = contenedorTransaccion.querySelector("form");
+  if (vistaMovilGuiaMovimientos()) {
+    formulario.prepend(guiaInteractivaMovimientos);
+  } else {
+    contenedorTransaccion.appendChild(guiaInteractivaMovimientos);
+  }
   renderizarGuiaMovimientos();
 };
 
@@ -498,7 +516,7 @@ const descartarGuiaMovimientos = () => {
       cerrarModal(formulario, contenedorTransaccion);
     }
   }
-  marcarGuiaMovimientosVista();
+  guardarEstadoGuiaMovimientos("omitida");
   estadoGuiaMovimientos = "inactiva";
   renderizarGuiaMovimientos();
 };
@@ -583,10 +601,23 @@ document.addEventListener("seccion-cambiada", (event) => {
 });
 window.addEventListener("resize", () => {
   if (!guiaInteractivaMovimientos.hidden) {
-    window.gestorFinanzasGuia.colocarTarjeta(
-      guiaInteractivaMovimientos,
-      objetivosResaltadosMovimientos,
-    );
+    if (demostracionMovimientosActiva) {
+      const formulario = contenedorTransaccion.querySelector("form");
+      if (formulario && vistaMovilGuiaMovimientos()) {
+        formulario.prepend(guiaInteractivaMovimientos);
+      } else {
+        contenedorTransaccion.appendChild(guiaInteractivaMovimientos);
+      }
+    }
+
+    if (vistaMovilGuiaMovimientos()) {
+      limpiarPosicionTarjetaGuiaMovimientos();
+    } else {
+      window.gestorFinanzasGuia.colocarTarjeta(
+        guiaInteractivaMovimientos,
+        objetivosResaltadosMovimientos,
+      );
+    }
   }
 });
 document

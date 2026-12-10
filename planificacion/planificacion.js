@@ -120,19 +120,28 @@ const claveGuiaPlanificacion = "gestorFinanzas.guiaPlanificacion.v1";
 
 const guiaPlanificacionYaVista = () => {
   try {
-    return window.sessionStorage.getItem(claveGuiaPlanificacion) === "vista";
+    return window.localStorage.getItem(claveGuiaPlanificacion) !== null;
   } catch (error) {
     console.error("No se pudo consultar el estado de la guía práctica.", error);
     return false;
   }
 };
 
-const marcarGuiaPlanificacionVista = () => {
+const guardarEstadoGuiaPlanificacion = (estado) => {
   try {
-    window.sessionStorage.setItem(claveGuiaPlanificacion, "vista");
+    window.localStorage.setItem(claveGuiaPlanificacion, estado);
   } catch (error) {
     console.error("No se pudo guardar el estado de la guía práctica.", error);
   }
+};
+
+const vistaMovilGuiaPlanificacion = () =>
+  window.matchMedia("(max-width: 600px)").matches;
+
+const limpiarPosicionTarjetaGuiaPlanificacion = () => {
+  ["left", "top", "right", "bottom"].forEach((propiedad) =>
+    guiaInteractivaPlanificacion.style.removeProperty(propiedad),
+  );
 };
 
 const obtenerObjetivosPasoGuia = () => {
@@ -253,10 +262,14 @@ const renderizarGuiaPlanificacion = () => {
     objetivo.classList.add("resaltado-guia-planificacion"),
   );
   objetivoResaltadoGuia = objetivos[0] || null;
-  window.gestorFinanzasGuia.colocarTarjeta(
-    guiaInteractivaPlanificacion,
-    objetivos,
-  );
+  if (vistaMovilGuiaPlanificacion()) {
+    limpiarPosicionTarjetaGuiaPlanificacion();
+  } else {
+    window.gestorFinanzasGuia.colocarTarjeta(
+      guiaInteractivaPlanificacion,
+      objetivos,
+    );
+  }
 };
 
 const iniciarDemostracionPlanificacion = () => {
@@ -265,7 +278,11 @@ const iniciarDemostracionPlanificacion = () => {
   tituloEditorPlanificacion.textContent = "Práctica de planificación";
   descripcionEditorPlanificacion.textContent =
     "Sigue los pasos de la guía. Estos ejemplos no se guardarán.";
-  editorPlanificacion.appendChild(guiaInteractivaPlanificacion);
+  if (vistaMovilGuiaPlanificacion()) {
+    formularioEditorPlanificacion.prepend(guiaInteractivaPlanificacion);
+  } else {
+    editorPlanificacion.appendChild(guiaInteractivaPlanificacion);
+  }
   editorPlanificacion.showModal();
   estadoGuiaPlanificacion = "paso";
   pasoGuiaPlanificacion = 2;
@@ -285,7 +302,7 @@ const descartarDemostracionPlanificacion = () => {
 
 const finalizarDemostracionPlanificacion = () => {
   descartarDemostracionPlanificacion();
-  marcarGuiaPlanificacionVista();
+  guardarEstadoGuiaPlanificacion("completada");
   estadoGuiaPlanificacion = "final";
   renderizarGuiaPlanificacion();
 };
@@ -298,7 +315,7 @@ const descartarGuiaPlanificacion = () => {
       .getElementById("panelPlanificacion")
       .appendChild(guiaInteractivaPlanificacion);
   }
-  marcarGuiaPlanificacionVista();
+  guardarEstadoGuiaPlanificacion("omitida");
   estadoGuiaPlanificacion = "inactiva";
   renderizarGuiaPlanificacion();
 };
@@ -1208,7 +1225,7 @@ botonNuevaPlanificacion.addEventListener("click", () => {
     return;
   }
   if (estadoGuiaPlanificacion === "inicio") {
-    marcarGuiaPlanificacionVista();
+    guardarEstadoGuiaPlanificacion("omitida");
     estadoGuiaPlanificacion = "inactiva";
     renderizarGuiaPlanificacion();
   }
@@ -1343,10 +1360,22 @@ document.addEventListener("seccion-cambiada", (event) => {
 
 window.addEventListener("resize", () => {
   if (!guiaInteractivaPlanificacion.hidden) {
-    window.gestorFinanzasGuia.colocarTarjeta(
-      guiaInteractivaPlanificacion,
-      objetivoResaltadoGuia ? [objetivoResaltadoGuia] : [],
-    );
+    if (demostracionPlanificacionActiva) {
+      if (vistaMovilGuiaPlanificacion()) {
+        formularioEditorPlanificacion.prepend(guiaInteractivaPlanificacion);
+      } else {
+        editorPlanificacion.appendChild(guiaInteractivaPlanificacion);
+      }
+    }
+
+    if (vistaMovilGuiaPlanificacion()) {
+      limpiarPosicionTarjetaGuiaPlanificacion();
+    } else {
+      window.gestorFinanzasGuia.colocarTarjeta(
+        guiaInteractivaPlanificacion,
+        objetivoResaltadoGuia ? [objetivoResaltadoGuia] : [],
+      );
+    }
   }
 });
 

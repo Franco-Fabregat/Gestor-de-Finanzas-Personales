@@ -87,7 +87,9 @@ const manejarTeclasDePestanas = (event) => {
 window.gestorFinanzasGuia = {
   actualizarReserva: () => {
     const guiaVisible = [
-      ...document.querySelectorAll(".guia-interactiva:not([hidden])"),
+      ...document.querySelectorAll(
+        ".guia-interactiva--planificacion:not([hidden])",
+      ),
     ].some((tarjeta) => tarjeta.getClientRects().length > 0);
     document.body.classList.toggle(
       "guia-interactiva-activa",
