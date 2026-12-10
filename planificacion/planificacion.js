@@ -1,15 +1,29 @@
 const botonNuevaPlanificacion = document.getElementById("nuevaPlanificacion");
-const modalNuevaPlanificacion = document.getElementById(
-  "modalNuevaPlanificacion",
-);
-const formularioNuevaPlanificacion = document.getElementById(
-  "formularioNuevaPlanificacion",
-);
-const mesPlanificacion = document.getElementById("mesPlanificacion");
-const anioPlanificacion = document.getElementById("anioPlanificacion");
 const editorPlanificacion = document.getElementById("editorPlanificacion");
-const periodoEditorPlanificacion = document.getElementById(
-  "periodoEditorPlanificacion",
+const guiaInteractivaPlanificacion = document.getElementById(
+  "guiaInteractivaPlanificacion",
+);
+const progresoGuiaPlanificacion = document.getElementById(
+  "progresoGuiaPlanificacion",
+);
+const tituloGuiaPlanificacion = document.getElementById(
+  "tituloGuiaPlanificacion",
+);
+const mensajeGuiaPlanificacion = document.getElementById(
+  "mensajeGuiaPlanificacion",
+);
+const notaGuiaPlanificacion = document.getElementById("notaGuiaPlanificacion");
+const avisoGuiaPlanificacion = document.getElementById(
+  "avisoGuiaPlanificacion",
+);
+const anteriorGuiaPlanificacion = document.getElementById(
+  "anteriorGuiaPlanificacion",
+);
+const omitirGuiaPlanificacion = document.getElementById(
+  "omitirGuiaPlanificacion",
+);
+const siguienteGuiaPlanificacion = document.getElementById(
+  "siguienteGuiaPlanificacion",
 );
 const tituloEditorPlanificacion = document.getElementById(
   "tituloEditorPlanificacion",
@@ -17,8 +31,9 @@ const tituloEditorPlanificacion = document.getElementById(
 const descripcionEditorPlanificacion = document.getElementById(
   "descripcionEditorPlanificacion",
 );
-const tablasTandas = document.getElementById("tablasTandas");
-const botonAgregarTanda = document.getElementById("agregarTanda");
+const listaConceptosPlanificacion = document.getElementById(
+  "listaConceptosPlanificacion",
+);
 const formularioEditorPlanificacion = document.getElementById(
   "formularioEditorPlanificacion",
 );
@@ -40,9 +55,6 @@ const tituloDetallePlanificacion = document.getElementById(
 const contenidoDetallePlanificacion = document.getElementById(
   "contenidoDetallePlanificacion",
 );
-const modalConfirmacionEliminarTanda = document.getElementById(
-  "modalConfirmacionEliminarTanda",
-);
 const modalConfirmacionPlanificacion = document.getElementById(
   "modalConfirmacionPlanificacion",
 );
@@ -58,7 +70,6 @@ const cancelarConfirmacionPlanificacion = document.getElementById(
 const aceptarConfirmacionPlanificacion = document.getElementById(
   "aceptarConfirmacionPlanificacion",
 );
-let tandaPendienteDeEliminar = null;
 const nombresMeses = [
   "",
   "Enero",
@@ -76,17 +87,14 @@ const nombresMeses = [
 ];
 const nombresCategorias = {
   ingreso: "Ingreso esperado",
+  alquiler: "Alquiler",
+  deuda: "Deuda",
   "gasto-fijo": "Gasto fijo",
   "gasto-variable": "Gasto variable",
   "deuda-compromiso": "Deuda o compromiso",
   "ahorro-objetivo": "Ahorro u objetivo",
   compra: "Compra planificada",
   otro: "Otro",
-};
-const nombresPrioridades = {
-  esencial: "Esencial",
-  importante: "Importante",
-  flexible: "Flexible",
 };
 const formatoMontoPlanificacion = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -95,15 +103,225 @@ const formatoMontoPlanificacion = new Intl.NumberFormat("en-US", {
 const almacenamientoPlanificacion = window.gestorFinanzasStorage;
 let planificacionesTemporales =
   almacenamientoPlanificacion.obtenerPlanificaciones();
-let editorDivididoEnTandas = false;
 let planBaseEscenarioEnEdicion = null;
 let instantaneaBaseEscenarioEnEdicion = null;
 let elementoPlanificacionEnEdicion = null;
 let accionConfirmacionPlanificacion = null;
+let estadoGuiaPlanificacion = "inactiva";
+let pasoGuiaPlanificacion = 0;
+let demostracionPlanificacionActiva = false;
+let objetivoResaltadoGuia = null;
 
 const fechaActual = new Date();
-mesPlanificacion.value = String(fechaActual.getMonth() + 1);
-anioPlanificacion.value = String(fechaActual.getFullYear());
+const periodoActual =
+  `${fechaActual.getFullYear()}-${String(fechaActual.getMonth() + 1).padStart(2, "0")}`;
+let periodoEditorPlanificacion = periodoActual;
+const claveGuiaPlanificacion = "gestorFinanzas.guiaPlanificacion.v1";
+
+const guiaPlanificacionYaVista = () => {
+  try {
+    return window.sessionStorage.getItem(claveGuiaPlanificacion) === "vista";
+  } catch (error) {
+    console.error("No se pudo consultar el estado de la guía práctica.", error);
+    return false;
+  }
+};
+
+const marcarGuiaPlanificacionVista = () => {
+  try {
+    window.sessionStorage.setItem(claveGuiaPlanificacion, "vista");
+  } catch (error) {
+    console.error("No se pudo guardar el estado de la guía práctica.", error);
+  }
+};
+
+const obtenerObjetivosPasoGuia = () => {
+  if (estadoGuiaPlanificacion === "inicio") {
+    return [botonNuevaPlanificacion];
+  }
+  if (estadoGuiaPlanificacion !== "paso") {
+    return [];
+  }
+  if (pasoGuiaPlanificacion === 1) {
+    return [botonNuevaPlanificacion];
+  }
+  if (pasoGuiaPlanificacion === 2 || pasoGuiaPlanificacion === 4) {
+    const fila = listaConceptosPlanificacion.querySelector(
+      `.conceptos-editor tbody tr:nth-child(${pasoGuiaPlanificacion === 2 ? 1 : 2})`,
+    );
+    return fila
+      ? [
+          ...fila.querySelectorAll(
+            '[name="concepto"], [name="tipo"], [name="monto"]',
+          ),
+        ]
+      : [];
+  }
+  if (pasoGuiaPlanificacion === 3) {
+    const botonAgregar = listaConceptosPlanificacion.querySelector(
+      ".boton-agregar-concepto",
+    );
+    return botonAgregar ? [botonAgregar] : [];
+  }
+  return pasoGuiaPlanificacion === 5 ? [guardarPlanificacion] : [];
+};
+
+const renderizarGuiaPlanificacion = () => {
+  document
+    .querySelectorAll(".resaltado-guia-planificacion")
+    .forEach((elemento) =>
+      elemento.classList.remove("resaltado-guia-planificacion"),
+    );
+  objetivoResaltadoGuia = null;
+
+  if (estadoGuiaPlanificacion === "inactiva") {
+    guiaInteractivaPlanificacion.hidden = true;
+    return;
+  }
+
+  guiaInteractivaPlanificacion.hidden = false;
+  progresoGuiaPlanificacion.hidden = true;
+  notaGuiaPlanificacion.hidden = true;
+  avisoGuiaPlanificacion.hidden = true;
+  anteriorGuiaPlanificacion.hidden = true;
+  omitirGuiaPlanificacion.hidden = true;
+  siguienteGuiaPlanificacion.hidden = true;
+
+  if (estadoGuiaPlanificacion === "inicio") {
+    tituloGuiaPlanificacion.textContent =
+      "¿Hacemos una planificación juntos?";
+    mensajeGuiaPlanificacion.textContent =
+      "Una planificación te ayuda a organizar el dinero que ya recibiste o esperas recibir y a anotar los gastos que tienes durante el mes. Así podrás ver cuánto dinero te queda y decidir cómo usarlo. Practicaremos con un salario y un alquiler.";
+    notaGuiaPlanificacion.textContent =
+      "Esta demostración no se guardará ni cambiará tus datos.";
+    notaGuiaPlanificacion.hidden = false;
+    omitirGuiaPlanificacion.hidden = false;
+    siguienteGuiaPlanificacion.textContent = "Vamos";
+    siguienteGuiaPlanificacion.hidden = false;
+  } else if (estadoGuiaPlanificacion === "paso") {
+    const pasos = [
+      null,
+      {
+        titulo: "Comienza aquí",
+        mensaje: "Toca el botón verde + para comenzar una planificación.",
+      },
+      {
+        titulo: "Anota un ingreso",
+        mensaje:
+          "Escribe Salario en Concepto, elige Ingreso y escribe 20000 en Importe. Es un ejemplo de 20.000 UYU.",
+      },
+      {
+        titulo: "Agrega otro concepto",
+        mensaje:
+          "Toca + Agregar concepto para añadir otro ingreso o gasto.",
+      },
+      {
+        titulo: "Anota un gasto",
+        mensaje:
+          "Escribe Alquiler, elige Gasto y escribe 8000 en Importe. Es un ejemplo de 8.000 UYU.",
+      },
+      {
+        titulo: "Guarda la práctica",
+        mensaje:
+          "La categoría es opcional; para este ejemplo puedes dejarla sin elegir. Toca Guardar planificación para terminar la práctica.",
+      },
+    ];
+    const paso = pasos[pasoGuiaPlanificacion];
+    progresoGuiaPlanificacion.textContent =
+      `Paso ${pasoGuiaPlanificacion} de ${pasos.length - 1}`;
+    progresoGuiaPlanificacion.hidden = false;
+    tituloGuiaPlanificacion.textContent = paso.titulo;
+    mensajeGuiaPlanificacion.textContent = paso.mensaje;
+    anteriorGuiaPlanificacion.hidden = pasoGuiaPlanificacion === 1;
+    omitirGuiaPlanificacion.hidden = false;
+    siguienteGuiaPlanificacion.hidden = ![2, 4].includes(
+      pasoGuiaPlanificacion,
+    );
+    siguienteGuiaPlanificacion.textContent = "Siguiente";
+  } else {
+    tituloGuiaPlanificacion.textContent = "¡Listo!";
+    mensajeGuiaPlanificacion.textContent =
+      "La práctica terminó. Ahora puedes crear tu planificación con tus propios datos.";
+    siguienteGuiaPlanificacion.textContent = "Terminar";
+    siguienteGuiaPlanificacion.hidden = false;
+  }
+
+  const objetivos = obtenerObjetivosPasoGuia();
+  objetivos.forEach((objetivo) =>
+    objetivo.classList.add("resaltado-guia-planificacion"),
+  );
+  objetivoResaltadoGuia = objetivos[0] || null;
+  window.gestorFinanzasGuia.colocarTarjeta(
+    guiaInteractivaPlanificacion,
+    objetivos,
+  );
+};
+
+const iniciarDemostracionPlanificacion = () => {
+  demostracionPlanificacionActiva = true;
+  prepararEditor();
+  editorPlanificacion.classList.add("editor-planificacion--demostracion");
+  tituloEditorPlanificacion.textContent = "Práctica de planificación";
+  descripcionEditorPlanificacion.textContent =
+    "Sigue los pasos de la guía. Estos ejemplos no se guardarán.";
+  editorPlanificacion.appendChild(guiaInteractivaPlanificacion);
+  editorPlanificacion.showModal();
+  estadoGuiaPlanificacion = "paso";
+  pasoGuiaPlanificacion = 2;
+  renderizarGuiaPlanificacion();
+};
+
+const descartarDemostracionPlanificacion = () => {
+  demostracionPlanificacionActiva = false;
+  editorPlanificacion.classList.remove("editor-planificacion--demostracion");
+  if (editorPlanificacion.open) {
+    editorPlanificacion.close();
+  }
+  listaConceptosPlanificacion.textContent = "";
+  document
+    .getElementById("panelPlanificacion")
+    .appendChild(guiaInteractivaPlanificacion);
+};
+
+const finalizarDemostracionPlanificacion = () => {
+  descartarDemostracionPlanificacion();
+  marcarGuiaPlanificacionVista();
+  estadoGuiaPlanificacion = "final";
+  renderizarGuiaPlanificacion();
+};
+
+const descartarGuiaPlanificacion = () => {
+  if (demostracionPlanificacionActiva) {
+    descartarDemostracionPlanificacion();
+  } else {
+    document
+      .getElementById("panelPlanificacion")
+      .appendChild(guiaInteractivaPlanificacion);
+  }
+  marcarGuiaPlanificacionVista();
+  estadoGuiaPlanificacion = "inactiva";
+  renderizarGuiaPlanificacion();
+};
+
+const volverAlInicioDemostracion = () => {
+  descartarDemostracionPlanificacion();
+  estadoGuiaPlanificacion = "paso";
+  pasoGuiaPlanificacion = 1;
+  renderizarGuiaPlanificacion();
+};
+
+const validarConceptoDemostracion = (indiceFila, tipoEsperado) => {
+  const fila = listaConceptosPlanificacion.querySelector(
+    `.conceptos-editor tbody tr:nth-child(${indiceFila})`,
+  );
+  if (!fila) {
+    return false;
+  }
+  const nombre = fila.querySelector('[name="concepto"]').value.trim();
+  const tipo = fila.querySelector('[name="tipo"]').value;
+  const monto = Number(fila.querySelector('[name="monto"]').value);
+  return Boolean(nombre) && tipo === tipoEsperado && monto > 0;
+};
 
 const crearOpciones = (selector, opciones) => {
   opciones.forEach(([valor, texto]) => {
@@ -114,39 +332,19 @@ const crearOpciones = (selector, opciones) => {
   });
 };
 
-const obtenerOrdenConcepto = (concepto) => {
-  if (concepto.tipo === "ingreso") {
-    return 0;
-  }
-
-  const ordenPrioridad = {
-    esencial: 1,
-    importante: 2,
-    flexible: 3,
-  };
-  return ordenPrioridad[concepto.prioridad] || 4;
-};
-
-const ordenarConceptos = (conceptos) =>
-  conceptos
-    .map((concepto, indice) => ({ concepto, indice }))
-    .sort(
-      (a, b) =>
-        obtenerOrdenConcepto(a.concepto) - obtenerOrdenConcepto(b.concepto) ||
-        a.indice - b.indice,
-    )
-    .map(({ concepto }) => concepto);
-
 const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   const fila = document.createElement("tr");
   const celdaConcepto = document.createElement("td");
   const celdaTipo = document.createElement("td");
-  const celdaPrioridad = document.createElement("td");
   const celdaMonto = document.createElement("td");
   const celdaAccion = document.createElement("td");
+  const detallesConcepto = document.createElement("details");
+  const resumenDetalles = document.createElement("summary");
+  const camposDetalles = document.createElement("div");
+  const etiquetaCategoria = document.createElement("label");
+  const categoria = document.createElement("select");
   celdaConcepto.dataset.label = "Concepto";
   celdaTipo.dataset.label = "Tipo";
-  celdaPrioridad.dataset.label = "Prioridad";
   celdaMonto.dataset.label = "Importe (UYU)";
   celdaAccion.dataset.label = "Acción";
 
@@ -161,36 +359,39 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   const tipo = document.createElement("select");
   tipo.name = "tipo";
   tipo.required = true;
-  tipo.setAttribute("aria-label", "Tipo o categoría");
+  tipo.setAttribute("aria-label", "Tipo de concepto");
   crearOpciones(tipo, [
     ["", "Selecciona un tipo"],
-    ["ingreso", "Ingreso esperado"],
-    ["gasto-fijo", "Gasto fijo"],
-    ["gasto-variable", "Gasto variable"],
-    ["deuda-compromiso", "Deuda o compromiso"],
-    ["ahorro-objetivo", "Ahorro u objetivo"],
-    ["compra", "Compra planificada"],
-    ["otro", "Otro"],
+    ["ingreso", "Ingreso"],
+    ["gasto", "Gasto"],
   ]);
 
-  const prioridad = document.createElement("select");
-  prioridad.name = "prioridad";
-  prioridad.disabled = true;
-  prioridad.setAttribute("aria-label", "Prioridad");
-  crearOpciones(prioridad, [
-    ["no-aplica", "No aplica"],
-    ["", "Selecciona prioridad"],
-    ["esencial", "Esencial"],
-    ["importante", "Importante"],
-    ["flexible", "Flexible"],
+  detallesConcepto.className = "detalles-concepto";
+  resumenDetalles.textContent = "Opciones adicionales (opcional)";
+  etiquetaCategoria.textContent = "Categoría";
+  categoria.name = "categoria";
+  categoria.setAttribute("aria-label", "Categoría opcional");
+  crearOpciones(categoria, [
+    ["", "Sin categoría"],
+    ["alquiler", "Alquiler"],
+    ["deuda", "Deuda"],
+    ["ahorro-objetivo", "Ahorro u objetivo"],
+    ["otro", "Otro"],
   ]);
+  etiquetaCategoria.appendChild(categoria);
+  camposDetalles.className = "campos-detalles-concepto";
+  camposDetalles.appendChild(etiquetaCategoria);
+  detallesConcepto.append(resumenDetalles, camposDetalles);
 
   tipo.addEventListener("change", () => {
     const esIngreso = tipo.value === "ingreso";
-    prioridad.disabled = esIngreso || tipo.value === "";
-    prioridad.required = !esIngreso && tipo.value !== "";
-    prioridad.value = esIngreso ? "no-aplica" : "";
+    detallesConcepto.hidden = esIngreso;
+    detallesConcepto.open = !esIngreso;
+    if (esIngreso) {
+      categoria.value = "";
+    }
   });
+  tipo.dispatchEvent(new Event("change"));
 
   const monto = document.createElement("input");
   monto.type = "number";
@@ -204,10 +405,23 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   if (conceptoExistente) {
     fila.dataset.conceptoId = conceptoExistente.id;
     concepto.value = conceptoExistente.nombre;
-    tipo.value = conceptoExistente.tipo;
+    const esIngreso = conceptoExistente.tipo === "ingreso";
+    tipo.value = esIngreso ? "ingreso" : "gasto";
     tipo.dispatchEvent(new Event("change"));
-    if (conceptoExistente.tipo !== "ingreso") {
-      prioridad.value = conceptoExistente.prioridad;
+    if (!esIngreso) {
+      const categoriaGuardada = conceptoExistente.tipo;
+      if (
+        ![...categoria.options].some(
+          (opcion) => opcion.value === categoriaGuardada,
+        )
+      ) {
+        const opcionCategoriaGuardada = document.createElement("option");
+        opcionCategoriaGuardada.value = categoriaGuardada;
+        opcionCategoriaGuardada.textContent =
+          nombresCategorias[categoriaGuardada] || categoriaGuardada;
+        categoria.appendChild(opcionCategoriaGuardada);
+      }
+      categoria.value = conceptoExistente.tipo;
     }
     monto.value = String(conceptoExistente.monto);
   }
@@ -221,47 +435,16 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   eliminar.addEventListener("click", () => fila.remove());
 
   celdaConcepto.appendChild(concepto);
+  celdaConcepto.appendChild(detallesConcepto);
   celdaTipo.appendChild(tipo);
-  celdaPrioridad.appendChild(prioridad);
   celdaMonto.appendChild(monto);
   celdaAccion.appendChild(eliminar);
-  fila.append(
-    celdaConcepto,
-    celdaTipo,
-    celdaPrioridad,
-    celdaMonto,
-    celdaAccion,
-  );
+  fila.append(celdaConcepto, celdaTipo, celdaMonto, celdaAccion);
   cuerpoTabla.appendChild(fila);
 };
 
-const actualizarTitulosTandas = () => {
-  const secciones = [...tablasTandas.querySelectorAll(".tanda-editor")];
-  const hayVariasTandas = secciones.length > 1;
-
-  secciones.forEach((seccion, indice) => {
-    const encabezado = seccion.querySelector(".encabezado-tanda-editor");
-    const titulo = seccion.querySelector(".titulo-tanda");
-    const tabla = seccion.querySelector(".tabla-planificacion");
-
-    encabezado.hidden = !hayVariasTandas;
-    titulo.hidden = !hayVariasTandas;
-    titulo.textContent = `Tanda ${indice + 1}`;
-    seccion.querySelector(".boton-eliminar-tanda").hidden = !hayVariasTandas;
-    tabla.setAttribute(
-      "aria-label",
-      hayVariasTandas
-        ? `Conceptos de la Tanda ${indice + 1}`
-        : "Conceptos de la planificación",
-    );
-  });
-};
-
-const agregarTablaTanda = (idTanda = null) => {
+const crearTablaConceptos = (idTanda = null) => {
   const seccion = document.createElement("section");
-  const encabezadoTanda = document.createElement("div");
-  const titulo = document.createElement("h3");
-  const botonEliminarTanda = document.createElement("button");
   const contenedorTabla = document.createElement("div");
   const tabla = document.createElement("table");
   const encabezado = document.createElement("thead");
@@ -270,23 +453,8 @@ const agregarTablaTanda = (idTanda = null) => {
   const botonAgregarConcepto = document.createElement("button");
   const textoBotonAgregarConcepto = document.createElement("span");
 
-  seccion.className = "tanda-editor";
+  seccion.className = "conceptos-editor";
   seccion.dataset.tandaId = idTanda || generarIdPlanificacion();
-  encabezadoTanda.className = "encabezado-tanda-editor";
-  titulo.className = "titulo-tanda";
-  titulo.hidden = true;
-  botonEliminarTanda.type = "button";
-  botonEliminarTanda.className = "boton-eliminar-tanda boton-destructivo";
-  botonEliminarTanda.textContent = "Eliminar tanda";
-  botonEliminarTanda.setAttribute(
-    "aria-label",
-    "Eliminar esta tanda y sus conceptos",
-  );
-  botonEliminarTanda.addEventListener("click", () => {
-    tandaPendienteDeEliminar = seccion;
-    modalConfirmacionEliminarTanda.showModal();
-  });
-  encabezadoTanda.append(titulo, botonEliminarTanda);
   contenedorTabla.className = "tabla-planificacion-scroll";
   tabla.className = "tabla-planificacion";
   tabla.setAttribute("aria-label", "Conceptos de la planificación");
@@ -298,15 +466,16 @@ const agregarTablaTanda = (idTanda = null) => {
   botonAgregarConcepto.appendChild(textoBotonAgregarConcepto);
   botonAgregarConcepto.addEventListener("click", () => {
     crearFilaConcepto(cuerpoTabla);
+    if (
+      demostracionPlanificacionActiva &&
+      pasoGuiaPlanificacion === 3
+    ) {
+      pasoGuiaPlanificacion = 4;
+      renderizarGuiaPlanificacion();
+    }
   });
 
-  [
-    "Concepto",
-    "Tipo",
-    "Prioridad",
-    "Importe (UYU)",
-    "Acciones",
-  ].forEach((texto) => {
+  ["Concepto", "Tipo", "Importe (UYU)", "Acciones"].forEach((texto) => {
     const celda = document.createElement("th");
     celda.scope = "col";
     celda.textContent = texto;
@@ -316,22 +485,14 @@ const agregarTablaTanda = (idTanda = null) => {
   encabezado.appendChild(filaEncabezado);
   tabla.append(encabezado, cuerpoTabla);
   contenedorTabla.appendChild(tabla);
-  seccion.append(
-    encabezadoTanda,
-    contenedorTabla,
-    botonAgregarConcepto,
-  );
-  tablasTandas.appendChild(seccion);
+  seccion.append(contenedorTabla, botonAgregarConcepto);
+  listaConceptosPlanificacion.appendChild(seccion);
   crearFilaConcepto(cuerpoTabla);
-  actualizarTitulosTandas();
 };
 
-const prepararEditor = (dividirEnTandas) => {
-  const nombreMes = mesPlanificacion.selectedOptions[0].textContent;
-  periodoEditorPlanificacion.textContent =
-    `${nombreMes} ${anioPlanificacion.value}`;
-  tablasTandas.textContent = "";
-  editorDivididoEnTandas = dividirEnTandas;
+const prepararEditor = (periodo = periodoActual) => {
+  periodoEditorPlanificacion = periodo;
+  listaConceptosPlanificacion.textContent = "";
   planBaseEscenarioEnEdicion = null;
   instantaneaBaseEscenarioEnEdicion = null;
   elementoPlanificacionEnEdicion = null;
@@ -341,8 +502,7 @@ const prepararEditor = (dividirEnTandas) => {
   guardarPlanificacion.textContent = "Guardar planificación";
   errorEditorPlanificacion.hidden = true;
   errorEditorPlanificacion.textContent = "";
-  botonAgregarTanda.hidden = !dividirEnTandas;
-  agregarTablaTanda();
+  crearTablaConceptos();
 };
 
 const formatearMontoPlanificacion = (monto) =>
@@ -432,11 +592,6 @@ const compararPlanificaciones = (original, escenario) => {
         `Tipo ${nombresCategorias[conceptoOriginal.tipo]} → ${nombresCategorias[conceptoEscenario.tipo]}`,
       );
     }
-    if (conceptoOriginal.prioridad !== conceptoEscenario.prioridad) {
-      detalles.push(
-        `Prioridad ${nombresPrioridades[conceptoOriginal.prioridad] || "No aplica"} → ${nombresPrioridades[conceptoEscenario.prioridad] || "No aplica"}`,
-      );
-    }
     if (conceptoOriginal.indiceTanda !== conceptoEscenario.indiceTanda) {
       const tandaOriginal = original.divididoEnTandas
         ? `Tanda ${conceptoOriginal.indiceTanda + 1}`
@@ -488,9 +643,6 @@ const crearLineaTicket = (concepto, etiquetaTanda = "") => {
   const detalles = document.createElement("p");
   const datosCategoria = [nombresCategorias[concepto.tipo]];
 
-  if (concepto.prioridad) {
-    datosCategoria.push(nombresPrioridades[concepto.prioridad]);
-  }
   if (etiquetaTanda) {
     datosCategoria.push(etiquetaTanda);
   }
@@ -554,7 +706,7 @@ const crearTarjetaPlanificacion = (plan) => {
   const botonCrearEscenario = document.createElement("button");
   const saldosTandas = calcularSaldosTandas(plan.tandas);
   const conceptos = plan.tandas.flatMap((tanda, indice) =>
-    ordenarConceptos(tanda.conceptos).map((concepto) => ({
+    tanda.conceptos.map((concepto) => ({
       concepto,
       etiquetaTanda: plan.divididoEnTandas ? `Tanda ${indice + 1}` : "",
     })),
@@ -771,7 +923,7 @@ const mostrarDetallePlanificacion = (plan) => {
       ? `Tanda ${indice + 1}`
       : "Mes completo";
     lista.className = "lineas-ticket";
-    ordenarConceptos(tanda.conceptos).forEach((concepto) => {
+    tanda.conceptos.forEach((concepto) => {
       lista.appendChild(crearLineaTicket(concepto));
     });
     seccion.append(
@@ -787,26 +939,32 @@ const mostrarDetallePlanificacion = (plan) => {
 
 const construirPlanificacion = () => ({
   id: generarIdPlanificacion(),
-  mes: Number(mesPlanificacion.value),
-  anio: Number(anioPlanificacion.value),
-  divididoEnTandas: editorDivididoEnTandas,
+  mes: Number(periodoEditorPlanificacion.split("-")[1]),
+  anio: Number(periodoEditorPlanificacion.split("-")[0]),
+  divididoEnTandas: false,
   creadaEn: new Date().toISOString(),
-  tandas: [...tablasTandas.querySelectorAll(".tanda-editor")].map(
-    (seccion) => ({
-      id: seccion.dataset.tandaId || generarIdPlanificacion(),
-      conceptos: [...seccion.querySelectorAll("tbody tr")].map((fila) => {
-        const tipo = fila.querySelector('[name="tipo"]').value;
-        const prioridad = fila.querySelector('[name="prioridad"]').value;
+  tandas: [
+    {
+      id:
+        listaConceptosPlanificacion.querySelector(".conceptos-editor")
+          .dataset.tandaId ||
+        generarIdPlanificacion(),
+      conceptos: [
+        ...listaConceptosPlanificacion.querySelectorAll(
+          ".conceptos-editor tbody tr",
+        ),
+      ].map((fila) => {
+        const esIngreso = fila.querySelector('[name="tipo"]').value === "ingreso";
+        const categoria = fila.querySelector('[name="categoria"]').value;
         return {
           id: fila.dataset.conceptoId || generarIdPlanificacion(),
           nombre: fila.querySelector('[name="concepto"]').value.trim(),
-          tipo,
-          prioridad: tipo === "ingreso" ? null : prioridad,
+          tipo: esIngreso ? "ingreso" : categoria || "otro",
           monto: Number(fila.querySelector('[name="monto"]').value),
         };
       }),
-    }),
-  ),
+    },
+  ],
 });
 
 const solicitarConfirmacionPlanificacion = ({
@@ -933,12 +1091,18 @@ const guardarPlanificacionActual = (event) => {
   errorEditorPlanificacion.hidden = true;
   errorEditorPlanificacion.textContent = "";
 
-  const tandasVacias = [
-    ...tablasTandas.querySelectorAll(".tanda-editor"),
-  ].some((seccion) => seccion.querySelectorAll("tbody tr").length === 0);
-  if (tandasVacias) {
+  if (demostracionPlanificacionActiva) {
+    finalizarDemostracionPlanificacion();
+    return;
+  }
+
+  const noHayConceptos =
+    listaConceptosPlanificacion.querySelectorAll(
+      ".conceptos-editor tbody tr",
+    ).length === 0;
+  if (noHayConceptos) {
     errorEditorPlanificacion.textContent =
-      "Cada tanda debe incluir al menos un concepto para guardar la planificación.";
+      "Añade al menos un concepto para guardar la planificación.";
     errorEditorPlanificacion.hidden = false;
     return;
   }
@@ -960,8 +1124,9 @@ const guardarPlanificacionActual = (event) => {
 
     solicitarConfirmacionPlanificacion({
       titulo: "¿Guardar los cambios?",
-      mensaje:
-        "Se actualizarán los datos de esta planificación. Puedes cancelar para descartar la edición.",
+      mensaje: edicion.plan.divididoEnTandas || edicion.plan.tandas.length > 1
+        ? "Se actualizarán los datos y la antigua división en tandas se convertirá en una sola lista mensual. Puedes cancelar para conservar el original."
+        : "Se actualizarán los datos de esta planificación. Puedes cancelar para descartar la edición.",
       textoCancelar: "No, descartar cambios",
       textoAceptar: "Sí, guardar cambios",
       alAceptar: () => guardarEdicionConfirmada(plan, edicion),
@@ -986,45 +1151,36 @@ const guardarPlanificacionActual = (event) => {
 };
 
 const cargarPlanificacionEnEditor = (plan) => {
-  plan.tandas.forEach((tanda, indice) => {
-    let seccion = tablasTandas.querySelector(".tanda-editor");
-    if (indice > 0) {
-      agregarTablaTanda(tanda.id);
-      seccion = tablasTandas.querySelector(".tanda-editor:last-child");
-    }
-    seccion.dataset.tandaId = tanda.id;
-    const cuerpoTabla = seccion.querySelector("tbody");
-    cuerpoTabla.textContent = "";
-    tanda.conceptos.forEach((concepto) =>
-      crearFilaConcepto(cuerpoTabla, concepto),
-    );
-    if (tanda.conceptos.length === 0) {
-      crearFilaConcepto(cuerpoTabla);
-    }
-  });
-  actualizarTitulosTandas();
+  const seccion =
+    listaConceptosPlanificacion.querySelector(".conceptos-editor");
+  const cuerpoTabla = seccion.querySelector("tbody");
+  seccion.dataset.tandaId = plan.tandas[0]?.id || generarIdPlanificacion();
+  cuerpoTabla.textContent = "";
+  plan.tandas
+    .flatMap((tanda) => tanda.conceptos)
+    .forEach((concepto) => crearFilaConcepto(cuerpoTabla, concepto));
+  if (cuerpoTabla.children.length === 0) {
+    crearFilaConcepto(cuerpoTabla);
+  }
 };
 
 const abrirEditorEscenario = (planBase) => {
-  mesPlanificacion.value = String(planBase.mes);
-  anioPlanificacion.value = String(planBase.anio);
-  prepararEditor(planBase.divididoEnTandas);
+  prepararEditor(
+    `${planBase.anio}-${String(planBase.mes).padStart(2, "0")}`,
+  );
   planBaseEscenarioEnEdicion = planBase;
   instantaneaBaseEscenarioEnEdicion =
     copiarPlanificacionParaComparacion(planBase);
   tituloEditorPlanificacion.textContent = `Crear escenario de ${mostrarPeriodo(planBase)}`;
   descripcionEditorPlanificacion.textContent =
-    "Edita esta copia; la planificación original no cambiará. Los importes se expresan en pesos uruguayos (UYU).";
+    "Edita esta copia sin cambiar la planificación original. Elige ingreso o gasto y agrega concepto e importe; los detalles son opcionales.";
   guardarPlanificacion.textContent = "Guardar escenario";
-  botonAgregarTanda.hidden = false;
   cargarPlanificacionEnEditor(planBase);
   editorPlanificacion.showModal();
 };
 
 const abrirEditorPlanificacion = (plan, planBase = null) => {
-  mesPlanificacion.value = String(plan.mes);
-  anioPlanificacion.value = String(plan.anio);
-  prepararEditor(plan.divididoEnTandas);
+  prepararEditor(`${plan.anio}-${String(plan.mes).padStart(2, "0")}`);
   elementoPlanificacionEnEdicion = {
     tipo: planBase ? "escenario" : "planificacion",
     plan,
@@ -1033,50 +1189,70 @@ const abrirEditorPlanificacion = (plan, planBase = null) => {
   tituloEditorPlanificacion.textContent = planBase
     ? `Editar ${plan.nombre}`
     : `Editar planificación · ${mostrarPeriodo(plan)}`;
-  descripcionEditorPlanificacion.textContent =
-    "Los cambios se aplicarán solo después de confirmarlos. Los importes se expresan en pesos uruguayos (UYU).";
+  const planTieneTandasPrevias =
+    plan.divididoEnTandas || plan.tandas.length > 1;
+  descripcionEditorPlanificacion.textContent = planTieneTandasPrevias
+    ? "Este plan antiguo usa tandas. Al guardar, sus conceptos quedarán en una sola lista mensual. Cada concepto necesita tipo, nombre e importe."
+    : "Cada concepto necesita tipo, nombre e importe; la categoría es opcional.";
   guardarPlanificacion.textContent = "Guardar cambios";
-  botonAgregarTanda.hidden = false;
   cargarPlanificacionEnEditor(plan);
   editorPlanificacion.showModal();
 };
 
 botonNuevaPlanificacion.addEventListener("click", () => {
-  modalNuevaPlanificacion.showModal();
+  if (
+    estadoGuiaPlanificacion === "paso" &&
+    pasoGuiaPlanificacion === 1
+  ) {
+    iniciarDemostracionPlanificacion();
+    return;
+  }
+  if (estadoGuiaPlanificacion === "inicio") {
+    marcarGuiaPlanificacionVista();
+    estadoGuiaPlanificacion = "inactiva";
+    renderizarGuiaPlanificacion();
+  }
+  prepararEditor();
+  tituloEditorPlanificacion.textContent = "Nueva planificación";
+  descripcionEditorPlanificacion.textContent =
+    "Agrega cada ingreso o gasto con su concepto e importe.";
+  editorPlanificacion.showModal();
 });
 if (!almacenamientoPlanificacion.disponible) {
   botonNuevaPlanificacion.disabled = true;
 }
 
 document
-  .getElementById("cancelarNuevaPlanificacion")
-  .addEventListener("click", () => modalNuevaPlanificacion.close());
-
-formularioNuevaPlanificacion.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const dividirEnTandas =
-    formularioNuevaPlanificacion.querySelector(
-      'input[name="dividirTandas"]:checked',
-    ).value === "si";
-
-  prepararEditor(dividirEnTandas);
-  modalNuevaPlanificacion.close();
-  editorPlanificacion.showModal();
-});
-
-botonAgregarTanda.addEventListener("click", () => {
-  editorDivididoEnTandas = true;
-  agregarTablaTanda();
-});
-
-document
   .getElementById("cancelarEditorPlanificacion")
-  .addEventListener("click", () => editorPlanificacion.close());
+  .addEventListener("click", () => {
+    if (demostracionPlanificacionActiva) {
+      volverAlInicioDemostracion();
+      return;
+    }
+    editorPlanificacion.close();
+  });
 
 editorPlanificacion.addEventListener("close", () => {
   planBaseEscenarioEnEdicion = null;
   instantaneaBaseEscenarioEnEdicion = null;
   elementoPlanificacionEnEdicion = null;
+  if (demostracionPlanificacionActiva) {
+    volverAlInicioDemostracion();
+  }
+});
+
+editorPlanificacion.addEventListener("cancel", (event) => {
+  if (demostracionPlanificacionActiva) {
+    event.preventDefault();
+    volverAlInicioDemostracion();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && demostracionPlanificacionActiva) {
+    event.preventDefault();
+    volverAlInicioDemostracion();
+  }
 });
 
 formularioEditorPlanificacion.addEventListener(
@@ -1086,42 +1262,6 @@ formularioEditorPlanificacion.addEventListener(
 document
   .getElementById("cerrarDetallePlanificacion")
   .addEventListener("click", () => detallePlanificacion.close());
-
-document
-  .getElementById("cancelarConfirmacionEliminarTanda")
-  .addEventListener("click", () => modalConfirmacionEliminarTanda.close());
-
-document
-  .getElementById("confirmarEliminarTanda")
-  .addEventListener("click", () => {
-    if (
-      !tandaPendienteDeEliminar ||
-      tablasTandas.querySelectorAll(".tanda-editor").length <= 1
-    ) {
-      modalConfirmacionEliminarTanda.close();
-      return;
-    }
-
-    tandaPendienteDeEliminar.remove();
-    tandaPendienteDeEliminar = null;
-    modalConfirmacionEliminarTanda.close();
-    const planOriginalEnEdicion = elementoPlanificacionEnEdicion
-      ? elementoPlanificacionEnEdicion.plan
-      : planBaseEscenarioEnEdicion;
-    if (
-      planOriginalEnEdicion &&
-      !planOriginalEnEdicion.divididoEnTandas &&
-      tablasTandas.querySelectorAll(".tanda-editor").length === 1
-    ) {
-      editorDivididoEnTandas = false;
-    }
-    actualizarTitulosTandas();
-
-    const siguienteBotonEliminar = tablasTandas.querySelector(
-      ".boton-eliminar-tanda:not([hidden])",
-    );
-    (siguienteBotonEliminar || botonAgregarTanda).focus();
-  });
 
 cancelarConfirmacionPlanificacion.addEventListener("click", () =>
   resolverConfirmacionPlanificacion(false),
@@ -1134,8 +1274,80 @@ modalConfirmacionPlanificacion.addEventListener("cancel", (event) => {
   resolverConfirmacionPlanificacion(false);
 });
 
-modalConfirmacionEliminarTanda.addEventListener("close", () => {
-  tandaPendienteDeEliminar = null;
+const avanzarGuiaPlanificacion = () => {
+  if (estadoGuiaPlanificacion === "inicio") {
+    estadoGuiaPlanificacion = "paso";
+    pasoGuiaPlanificacion = 1;
+    renderizarGuiaPlanificacion();
+    return;
+  }
+
+  if (estadoGuiaPlanificacion === "final") {
+    estadoGuiaPlanificacion = "inactiva";
+    renderizarGuiaPlanificacion();
+    return;
+  }
+
+  if (pasoGuiaPlanificacion === 2) {
+    if (!validarConceptoDemostracion(1, "ingreso")) {
+      avisoGuiaPlanificacion.textContent =
+        "Completa Salario, elige Ingreso y escribe un importe para continuar.";
+      avisoGuiaPlanificacion.hidden = false;
+      return;
+    }
+    pasoGuiaPlanificacion = 3;
+  } else if (pasoGuiaPlanificacion === 4) {
+    if (!validarConceptoDemostracion(2, "gasto")) {
+      avisoGuiaPlanificacion.textContent =
+        "Completa Alquiler, elige Gasto y escribe un importe para continuar.";
+      avisoGuiaPlanificacion.hidden = false;
+      return;
+    }
+    pasoGuiaPlanificacion = 5;
+  }
+  renderizarGuiaPlanificacion();
+};
+
+siguienteGuiaPlanificacion.addEventListener(
+  "click",
+  avanzarGuiaPlanificacion,
+);
+anteriorGuiaPlanificacion.addEventListener("click", () => {
+  if (pasoGuiaPlanificacion === 2) {
+    volverAlInicioDemostracion();
+    return;
+  }
+  if (pasoGuiaPlanificacion > 2) {
+    pasoGuiaPlanificacion -= 1;
+    renderizarGuiaPlanificacion();
+  }
+});
+omitirGuiaPlanificacion.addEventListener(
+  "click",
+  descartarGuiaPlanificacion,
+);
+
+document.addEventListener("seccion-cambiada", (event) => {
+  if (event.detail.panel !== "panelPlanificacion" || demostracionPlanificacionActiva) {
+    return;
+  }
+  if (
+    estadoGuiaPlanificacion === "inactiva" &&
+    !guiaPlanificacionYaVista() &&
+    almacenamientoPlanificacion.disponible
+  ) {
+    estadoGuiaPlanificacion = "inicio";
+  }
+  renderizarGuiaPlanificacion();
+});
+
+window.addEventListener("resize", () => {
+  if (!guiaInteractivaPlanificacion.hidden) {
+    window.gestorFinanzasGuia.colocarTarjeta(
+      guiaInteractivaPlanificacion,
+      objetivoResaltadoGuia ? [objetivoResaltadoGuia] : [],
+    );
+  }
 });
 
 renderizarPlanificaciones();

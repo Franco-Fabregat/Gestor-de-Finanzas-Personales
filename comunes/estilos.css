@@ -354,6 +354,18 @@ body.bienvenida-activa {
   margin-bottom: 0;
 }
 
+.tema-ayuda ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #465b69;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.tema-ayuda li + li {
+  margin-top: 8px;
+}
+
 
 .nota-ayuda {
   margin: 16px 0 0;

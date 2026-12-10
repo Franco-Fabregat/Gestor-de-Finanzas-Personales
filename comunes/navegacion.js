@@ -29,6 +29,11 @@ const entrarEnLaAplicacion = () => {
     document.body.classList.remove("bienvenida-activa");
     aplicacion.removeAttribute("inert");
     aplicacion.removeAttribute("aria-hidden");
+    document.dispatchEvent(
+      new CustomEvent("seccion-cambiada", {
+        detail: { panel: "panelMovimientos" },
+      }),
+    );
     document.getElementById("tabMovimientos").focus();
   }, 300);
 };
@@ -75,6 +80,63 @@ const manejarTeclasDePestanas = (event) => {
   const pestanaSiguiente = pestanas[indiceSiguiente];
   activarPestana(pestanaSiguiente);
   pestanaSiguiente.focus();
+};
+
+window.gestorFinanzasGuia = {
+  colocarTarjeta: (tarjeta, objetivos) => {
+    const objetivo = objetivos[objetivos.length - 1];
+    if (!objetivo) {
+      tarjeta.style.left = "auto";
+      tarjeta.style.top = "auto";
+      tarjeta.style.right = "16px";
+      tarjeta.style.bottom = "16px";
+      return;
+    }
+
+    objetivo.scrollIntoView({ block: "nearest", inline: "nearest" });
+    window.requestAnimationFrame(() => {
+      if (tarjeta.hidden || !objetivo.isConnected) {
+        return;
+      }
+
+      const margen = 12;
+      const separacion = 12;
+      const rectObjetivo = objetivo.getBoundingClientRect();
+      const rectTarjeta = tarjeta.getBoundingClientRect();
+      const anchoVentana = document.documentElement.clientWidth;
+      const altoVentana = document.documentElement.clientHeight;
+      if (anchoVentana <= 480 && altoVentana <= 650) {
+        tarjeta.style.left = `${margen}px`;
+        tarjeta.style.top = `${margen}px`;
+        tarjeta.style.right = "auto";
+        tarjeta.style.bottom = "auto";
+        return;
+      }
+
+      const izquierda = Math.max(
+        margen,
+        Math.min(
+          rectObjetivo.left + rectObjetivo.width / 2 - rectTarjeta.width / 2,
+          anchoVentana - rectTarjeta.width - margen,
+        ),
+      );
+      const espacioAbajo = altoVentana - rectObjetivo.bottom - separacion;
+      const espacioArriba = rectObjetivo.top - separacion;
+      const arriba =
+        espacioAbajo >= rectTarjeta.height || espacioAbajo >= espacioArriba
+          ? rectObjetivo.bottom + separacion
+          : rectObjetivo.top - rectTarjeta.height - separacion;
+      const arribaLimitada = Math.max(
+        margen,
+        Math.min(arriba, altoVentana - rectTarjeta.height - margen),
+      );
+
+      tarjeta.style.left = `${izquierda}px`;
+      tarjeta.style.top = `${arribaLimitada}px`;
+      tarjeta.style.right = "auto";
+      tarjeta.style.bottom = "auto";
+    });
+  },
 };
 
 pestanas.forEach((pestana) => {

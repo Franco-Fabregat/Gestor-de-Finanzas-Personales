@@ -10,7 +10,7 @@ Todos los importes se ingresan en pesos uruguayos (UYU). La conversión desde ot
 
 Al entrar a la página se muestra una presentación con el nombre y el objetivo del proyecto, en tonos blancos y celestes. Para continuar, el usuario pulsa el botón “Entrar”; la presentación aparece de nuevo al abrir o recargar la página.
 
-La guía de Ayuda se puede abrir desde la presentación o desde el encabezado de la aplicación, visible tanto en Movimientos como en Planificación. Explica términos financieros y funciones de cada sección, y ofrece instrucciones para completar los campos de registro de movimientos y planificación.
+La guía práctica se puede abrir desde la presentación o desde el encabezado de la aplicación, visible tanto en Movimientos como en Planificación. Prioriza los pasos para crear una planificación, agregar tantos conceptos como se necesiten, registrar movimientos, editar planes y probar escenarios; incluye un resumen breve de los términos principales. Al entrar en Movimientos o Planificación por primera vez durante una sesión, se ofrece una demostración interactiva independiente para cada sección. Las prácticas usan datos temporales y no modifican el historial ni las planificaciones guardadas.
 
 ## ¿Qué hace el proyecto?
 
@@ -62,13 +62,15 @@ La aplicación busca ofrecer una forma simple de registrar movimientos financier
 
 La sección permite crear planificaciones financieras independientes para proyectar ingresos y distribuir el dinero entre compromisos y objetivos. Estas proyecciones no registran movimientos reales ni modifican el historial de la sección Movimientos.
 
-Al crear una planificación se eligen el mes, el año y si se organiza el plan en tandas según los ingresos esperados. El editor permite agregar conceptos con categoría, prioridad e importe, además de agregar o eliminar tandas con confirmación. Al guardar, la planificación aparece en una tarjeta y se conserva al recargar o cerrar la página.
+Al crear una planificación, queda asociada automáticamente al mes actual y se agregan conceptos indicando si son ingresos o gastos, con nombre e importe. Al editar una planificación existente, se conserva el mes que ya tenía. La categoría de los gastos está disponible como opción adicional, pero no es necesaria para guardar. Las categorías más comunes son alquiler, deuda, ahorro u objetivo y otro; un ingreso como el salario se registra con tipo “Ingreso” y el concepto “Salario”. Cada plan muestra un restante acumulado mensual. Al guardar, la planificación aparece en una tarjeta y se conserva al recargar o cerrar la página.
 
-El formulario conserva el orden en que se agregan los conceptos. Al presentar cada tanda en la tarjeta de planificación o en el ticket, se muestran primero los ingresos y luego los egresos esenciales, importantes y flexibles; los conceptos con la misma prioridad conservan su orden de ingreso. Cada planificación puede originar varios escenarios comparativos. Crear un escenario abre una copia editable, sin modificar la planificación base. El resumen muestra los conceptos agregados, eliminados o modificados, el restante final del escenario y su variación frente al original. El detalle conserva el formato de ticket y el restante acumulado por tanda. Los escenarios se guardan junto a su planificación.
+El formulario, las tarjetas y los tickets conservan el orden en que se agregan los conceptos. Cada planificación puede originar varios escenarios comparativos. Crear un escenario abre una copia editable, sin modificar la planificación base. El resumen muestra los conceptos agregados, eliminados o modificados, el restante final del escenario y su variación frente al original. Los escenarios se guardan junto a su planificación.
 
 Las planificaciones y sus escenarios se pueden editar desde un botón con lápiz. Los cambios se revisan en el editor y requieren confirmación antes de aplicarse; cancelar descarta el borrador. También se pueden eliminar con el botón “×” y una confirmación. Al eliminar una planificación se eliminan también sus escenarios. Si se edita una planificación base, sus escenarios conservan sus propios datos y se comparan con la versión actualizada de la base.
 
-En pantallas estrechas, los campos del editor se apilan y el botón para agregar conceptos se reduce a un signo “+”, conservando su nombre accesible. Los nombres de conceptos usan el autocompletado estándar del navegador cuando está disponible; no se guarda un historial propio.
+Las planificaciones antiguas que estaban divididas en tandas se conservan. Al editarlas, el formulario las presenta como una sola lista mensual y avisa antes de guardar esa conversión.
+
+Los nombres de conceptos usan el autocompletado estándar del navegador cuando está disponible; no se guarda un historial propio.
 
 ## Sistema de recomendaciones (futuro)
 

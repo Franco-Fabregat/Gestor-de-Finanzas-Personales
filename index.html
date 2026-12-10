@@ -34,10 +34,10 @@
             id="abrirAyudaBienvenida"
             class="boton-ayuda boton-ayuda--bienvenida"
             type="button"
-            aria-label="Abrir ayuda"
-            title="Ayuda"
+            aria-label="Abrir guía práctica"
+            title="Guía práctica"
           >
-            Ayuda
+            Cómo usar
           </button>
         </div>
       </div>
@@ -51,8 +51,8 @@
     >
       <header class="encabezado-ayuda">
         <div>
-          <p class="etiqueta-bienvenida">Guía rápida</p>
-          <h2 id="tituloAyuda">Ayuda</h2>
+          <p class="etiqueta-bienvenida">Guía práctica</p>
+          <h2 id="tituloAyuda">Cómo usar la app</h2>
         </div>
         <button
           id="cerrarAyuda"
@@ -64,119 +64,85 @@
         </button>
       </header>
       <p id="descripcionAyuda" class="descripcion-ayuda">
-        Significado de los términos y cómo funciona cada sección.
+        Pasos breves para registrar movimientos y preparar una planificación.
       </p>
       <div class="contenido-ayuda">
         <details class="tema-ayuda" open>
-          <summary>Ingresos, gastos y restante</summary>
+          <summary>Crear una planificación</summary>
+          <div>
+            <ol>
+              <li>
+                Abre <strong>Planificación</strong> y pulsa <strong>+</strong>.
+                La planificación se asociará al mes actual.
+              </li>
+              <li>
+                Completa cada fila con un concepto, elige si es ingreso o
+                gasto, e indica el importe en pesos uruguayos (UYU).
+              </li>
+              <li>
+                Puedes añadir tantos conceptos como necesites con
+                <strong>+ Agregar concepto</strong>. Agrégalos en el orden que
+                quieras; ese mismo orden se conservará.
+              </li>
+              <li>
+                En un gasto, la categoría es opcional. Para un salario, elige
+                <strong>Ingreso</strong> y escribe “Salario” como concepto.
+              </li>
+              <li>
+                Pulsa <strong>Guardar planificación</strong> y revisa el
+                restante calculado.
+              </li>
+              <li>
+                La primera vez que abras Planificación en esta sesión, podrás
+                seguir una demostración que no guardará los ejemplos.
+              </li>
+            </ol>
+          </div>
+        </details>
+        <details class="tema-ayuda">
+          <summary>Registrar un movimiento</summary>
+          <div>
+            <ol>
+              <li>
+                En <strong>Movimientos</strong>, pulsa <strong>+</strong>.
+              </li>
+              <li>
+                Escribe el importe positivo en UYU, selecciona ingreso o gasto
+                y agrega una descripción breve.
+              </li>
+              <li>Pulsa <strong>Agregar</strong> para guardarlo.</li>
+            </ol>
+          </div>
+        </details>
+        <details class="tema-ayuda">
+          <summary>Editar, eliminar y probar cambios</summary>
           <div>
             <p>
-              <strong>Ingreso:</strong> dinero que recibes. En Movimientos es
-              dinero ya recibido; en Planificación puede ser un ingreso que
-              esperas recibir.
+              En una planificación, usa el lápiz para editarla, la
+              <strong>×</strong> para eliminarla o <strong>Crear escenario</strong>
+              para probar cambios sin alterar el plan original.
             </p>
             <p>
-              <strong>Gasto o egreso:</strong> dinero que sale para pagar algo,
-              cumplir un compromiso o destinarlo a un objetivo.
-            </p>
-            <p>
-              <strong>Restante:</strong> ingresos menos gastos. En una
-              planificación por tandas, el saldo que queda se acumula y pasa a
-              la tanda siguiente.
+              Para borrar movimientos, pulsa <strong>−</strong>, selecciónalos
+              en la lista y confirma la eliminación.
             </p>
           </div>
         </details>
         <details class="tema-ayuda">
-          <summary>Movimientos y planificaciones</summary>
+          <summary>Términos breves</summary>
           <div>
             <p>
-              <strong>Movimiento:</strong> un ingreso o gasto que registras en
-              la sección Movimientos para llevar un control de tu actividad.
+              <strong>Ingreso:</strong> dinero que recibes o esperas recibir.
+              <strong>Gasto:</strong> dinero que sale. <strong>Restante:</strong>
+              ingresos menos gastos de la planificación.
             </p>
             <p>
-              <strong>Planificación:</strong> una proyección para organizar el
-              dinero esperado. No modifica los movimientos.
-            </p>
-            <p>
-              <strong>Tanda:</strong> una parte de la planificación, útil para
-              separar el dinero según cuándo recibes tus ingresos.
+              La planificación es una proyección y no modifica los
+              movimientos. Los datos se guardan en este navegador y
+              dispositivo; si borras los datos del sitio, se eliminarán.
             </p>
           </div>
         </details>
-        <details class="tema-ayuda">
-          <summary>Cómo registrar un movimiento</summary>
-          <div>
-            <p>
-              <strong>Cantidad (UYU):</strong> escribe el importe en pesos
-              uruguayos como un número positivo, sin agregar el símbolo de
-              moneda. Puedes usar decimales.
-            </p>
-            <p>
-              <strong>Tipo:</strong> selecciona si el dinero es un ingreso que
-              recibiste o un gasto que pagaste.
-            </p>
-            <p>
-              <strong>Descripción:</strong> indica brevemente de dónde vino el
-              ingreso o en qué consistió el gasto, por ejemplo “Salario” o
-              “Compra del supermercado”.
-            </p>
-          </div>
-        </details>
-        <details class="tema-ayuda">
-          <summary>Cómo completar una planificación</summary>
-          <div>
-            <p>
-              <strong>Mes y año:</strong> selecciona el periodo que quieres
-              organizar. Elige si quieres dividirlo en tandas para separar los
-              ingresos que recibes en distintos momentos.
-            </p>
-            <p>
-              <strong>Concepto:</strong> escribe el nombre de cada ingreso,
-              gasto, deuda o meta que quieres incluir, como “Salario”,
-              “Alquiler” o “Ahorro”.
-            </p>
-            <p>
-              <strong>Tipo o categoría:</strong> identifica qué representa el
-              concepto. Selecciona “Ingreso esperado” para dinero que esperas
-              recibir; para los demás, elige la categoría correspondiente.
-            </p>
-            <p>
-              <strong>Prioridad:</strong> para los egresos, elige “Esencial”,
-              “Importante” o “Flexible”. En las vistas guardadas se ordenan por
-              prioridad; el formulario conserva el orden en que los ingresaste.
-            </p>
-            <p>
-              <strong>Importe:</strong> escribe cuánto dinero corresponde a
-              ese concepto en pesos uruguayos (UYU), como un número positivo,
-              sin el símbolo de moneda.
-              Usa “+ Agregar concepto” para incluir más filas.
-            </p>
-          </div>
-        </details>
-        <details class="tema-ayuda">
-          <summary>Categoría, prioridad y escenarios</summary>
-          <div>
-            <p>
-              <strong>Categoría:</strong> indica qué clase de concepto es, por
-              ejemplo gasto fijo, deuda, ahorro o compra.
-            </p>
-            <p>
-              <strong>Prioridad:</strong> indica qué tan importante es un
-              egreso: esencial, importante o flexible. En las vistas, los
-              ingresos aparecen primero y después los egresos según prioridad.
-            </p>
-            <p>
-              <strong>Escenario comparativo:</strong> una copia de la
-              planificación que permite probar cambios sin alterar el plan
-              original.
-            </p>
-          </div>
-        </details>
-        <p class="nota-ayuda">
-          Los movimientos, las planificaciones y los escenarios se guardan en
-          este navegador y dispositivo. Si borras los datos del sitio, se
-          eliminarán.
-        </p>
       </div>
     </dialog>
     <!-- Aplicación: encabezado y navegación compartidos -->
@@ -189,10 +155,10 @@
           type="button"
           aria-haspopup="dialog"
           aria-controls="modalAyuda"
-          aria-label="Abrir ayuda"
-          title="Ayuda"
+          aria-label="Abrir guía práctica"
+          title="Guía práctica"
         >
-          ? Ayuda
+          ? Cómo usar
         </button>
       </header>
       <p
@@ -298,6 +264,37 @@
               -
             </button>
           </div>
+          <aside
+            id="guiaInteractivaMovimientos"
+            class="guia-interactiva guia-interactiva--movimientos"
+            aria-labelledby="tituloGuiaMovimientos"
+            aria-live="polite"
+            hidden
+          >
+            <p
+              id="progresoGuiaMovimientos"
+              class="progreso-guia-movimientos"
+              hidden
+            ></p>
+            <h3 id="tituloGuiaMovimientos"></h3>
+            <p id="mensajeGuiaMovimientos"></p>
+            <p
+              id="notaGuiaMovimientos"
+              class="nota-guia-movimientos"
+              hidden
+            ></p>
+            <div class="acciones-guia">
+              <button id="anteriorGuiaMovimientos" type="button" hidden>
+                Atrás
+              </button>
+              <button id="omitirGuiaMovimientos" type="button" hidden>
+                Omitir guía
+              </button>
+              <button id="siguienteGuiaMovimientos" type="button" hidden>
+                Vamos
+              </button>
+            </div>
+          </aside>
         </section>
         <!-- Sección Planificación -->
         <section
@@ -322,6 +319,43 @@
           >
             +
           </button>
+          <aside
+            id="guiaInteractivaPlanificacion"
+            class="guia-interactiva"
+            aria-labelledby="tituloGuiaPlanificacion"
+            aria-live="polite"
+            hidden
+          >
+            <p
+              id="progresoGuiaPlanificacion"
+              class="progreso-guia-planificacion"
+              hidden
+            ></p>
+            <h3 id="tituloGuiaPlanificacion"></h3>
+            <p id="mensajeGuiaPlanificacion"></p>
+            <p id="notaGuiaPlanificacion" class="nota-guia-planificacion" hidden></p>
+            <p
+              id="avisoGuiaPlanificacion"
+              class="aviso-guia-planificacion"
+              role="alert"
+              hidden
+            ></p>
+            <div class="acciones-guia">
+              <button
+                id="anteriorGuiaPlanificacion"
+                type="button"
+                hidden
+              >
+                Atrás
+              </button>
+              <button id="omitirGuiaPlanificacion" type="button" hidden>
+                Omitir guía
+              </button>
+              <button id="siguienteGuiaPlanificacion" type="button" hidden>
+                Vamos
+              </button>
+            </div>
+          </aside>
           <section
             class="lista-planificaciones"
             aria-label="Planificaciones de esta sesión"
@@ -337,76 +371,6 @@
         </section>
       </main>
 
-      <!-- Diálogos de Planificación -->
-      <dialog
-        id="modalNuevaPlanificacion"
-        class="modal-planificacion"
-        aria-labelledby="tituloNuevaPlanificacion"
-        aria-describedby="descripcionNuevaPlanificacion"
-      >
-        <h2 id="tituloNuevaPlanificacion">Nueva planificación</h2>
-        <p id="descripcionNuevaPlanificacion">
-          Elige el mes y cómo quieres organizar los ingresos esperados.
-        </p>
-        <form id="formularioNuevaPlanificacion" class="form-planificacion">
-          <div class="campo-planificacion">
-            <label for="mesPlanificacion">¿A qué mes corresponde?</label>
-            <select id="mesPlanificacion" name="mes" required>
-              <option value="">Selecciona un mes</option>
-              <option value="1">Enero</option>
-              <option value="2">Febrero</option>
-              <option value="3">Marzo</option>
-              <option value="4">Abril</option>
-              <option value="5">Mayo</option>
-              <option value="6">Junio</option>
-              <option value="7">Julio</option>
-              <option value="8">Agosto</option>
-              <option value="9">Septiembre</option>
-              <option value="10">Octubre</option>
-              <option value="11">Noviembre</option>
-              <option value="12">Diciembre</option>
-            </select>
-          </div>
-          <div class="campo-planificacion">
-            <label for="anioPlanificacion">Año</label>
-            <input
-              id="anioPlanificacion"
-              name="anio"
-              type="number"
-              step="1"
-              required
-            />
-          </div>
-          <fieldset class="grupo-tandas">
-            <legend>
-              ¿Quieres dividir la planificación en tandas según cuándo recibes
-              tus ingresos?
-            </legend>
-            <label class="opcion-tanda">
-              <input type="radio" name="dividirTandas" value="no" checked />
-              <span> No, organizar el mes completo</span>
-            </label>
-            <label class="opcion-tanda">
-              <input type="radio" name="dividirTandas" value="si" />
-              <span>Sí, separar por cada ingreso esperado</span>
-            </label>
-            <p class="ayuda-tandas">
-              Por ejemplo, una tanda para el salario y otra para el aguinaldo.
-            </p>
-          </fieldset>
-          <div class="botones-formulario-planificacion">
-            <button
-              id="cancelarNuevaPlanificacion"
-              class="boton-destructivo"
-              type="button"
-            >
-              Cancelar
-            </button>
-            <button id="continuarPlanificacion" type="submit">Continuar</button>
-          </div>
-        </form>
-      </dialog>
-
       <!-- Editor de Planificación -->
       <dialog
         id="editorPlanificacion"
@@ -415,22 +379,15 @@
         aria-describedby="descripcionEditorPlanificacion"
       >
         <h2 id="tituloEditorPlanificacion">Preparar planificación</h2>
-        <p id="periodoEditorPlanificacion" class="periodo-editor"></p>
         <p id="descripcionEditorPlanificacion">
-          Añade los ingresos y los conceptos que quieras incluir.
+          Añade los conceptos principales; los detalles adicionales son
+          opcionales.
         </p>
         <form id="formularioEditorPlanificacion">
-          <div id="tablasTandas" class="tablas-tandas"></div>
-          <button
-            id="agregarTanda"
-            class="boton-agregar-tanda"
-            type="button"
-            aria-label="Agregar tanda"
-            title="Agregar tanda"
-            hidden
-          >
-            + Agregar tanda
-          </button>
+          <div
+            id="listaConceptosPlanificacion"
+            class="lista-conceptos-planificacion"
+          ></div>
           <div class="botones-editor-planificacion">
             <button
               id="cancelarEditorPlanificacion"
@@ -480,34 +437,6 @@
       </dialog>
 
       <!-- Confirmaciones de Planificación -->
-      <dialog
-        id="modalConfirmacionEliminarTanda"
-        class="modal-confirmacion"
-        aria-labelledby="tituloConfirmacionEliminarTanda"
-        aria-describedby="mensajeConfirmacionEliminarTanda"
-      >
-        <h2 id="tituloConfirmacionEliminarTanda">¿Eliminar esta tanda?</h2>
-        <p id="mensajeConfirmacionEliminarTanda">
-          Se eliminarán todos sus conceptos. Esta acción no se puede deshacer.
-        </p>
-        <div class="botones-confirmacion">
-          <button
-            id="cancelarConfirmacionEliminarTanda"
-            class="boton-destructivo"
-            type="button"
-          >
-            No, conservar tanda
-          </button>
-          <button
-            id="confirmarEliminarTanda"
-            class="boton-destructivo"
-            type="button"
-          >
-            Sí, eliminar tanda
-          </button>
-        </div>
-      </dialog>
-
       <dialog
         id="modalConfirmacionPlanificacion"
         class="modal-confirmacion"
