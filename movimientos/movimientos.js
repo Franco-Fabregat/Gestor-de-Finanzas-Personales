@@ -401,10 +401,12 @@ const renderizarGuiaMovimientos = () => {
 
   if (estadoGuiaMovimientos === "inactiva") {
     guiaInteractivaMovimientos.hidden = true;
+    window.gestorFinanzasGuia.actualizarReserva();
     return;
   }
 
   guiaInteractivaMovimientos.hidden = false;
+  window.gestorFinanzasGuia.actualizarReserva();
   progresoGuiaMovimientos.hidden = true;
   notaGuiaMovimientos.hidden = true;
   anteriorGuiaMovimientos.hidden = true;

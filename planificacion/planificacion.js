@@ -176,10 +176,12 @@ const renderizarGuiaPlanificacion = () => {
 
   if (estadoGuiaPlanificacion === "inactiva") {
     guiaInteractivaPlanificacion.hidden = true;
+    window.gestorFinanzasGuia.actualizarReserva();
     return;
   }
 
   guiaInteractivaPlanificacion.hidden = false;
+  window.gestorFinanzasGuia.actualizarReserva();
   progresoGuiaPlanificacion.hidden = true;
   notaGuiaPlanificacion.hidden = true;
   avisoGuiaPlanificacion.hidden = true;
@@ -260,7 +262,6 @@ const renderizarGuiaPlanificacion = () => {
 const iniciarDemostracionPlanificacion = () => {
   demostracionPlanificacionActiva = true;
   prepararEditor();
-  editorPlanificacion.classList.add("editor-planificacion--demostracion");
   tituloEditorPlanificacion.textContent = "Práctica de planificación";
   descripcionEditorPlanificacion.textContent =
     "Sigue los pasos de la guía. Estos ejemplos no se guardarán.";
@@ -273,7 +274,6 @@ const iniciarDemostracionPlanificacion = () => {
 
 const descartarDemostracionPlanificacion = () => {
   demostracionPlanificacionActiva = false;
-  editorPlanificacion.classList.remove("editor-planificacion--demostracion");
   if (editorPlanificacion.open) {
     editorPlanificacion.close();
   }

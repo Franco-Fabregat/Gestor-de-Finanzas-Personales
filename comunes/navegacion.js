@@ -34,6 +34,7 @@ const entrarEnLaAplicacion = () => {
         detail: { panel: "panelMovimientos" },
       }),
     );
+    window.gestorFinanzasGuia.actualizarReserva();
     document.getElementById("tabMovimientos").focus();
   }, 300);
 };
@@ -42,14 +43,6 @@ botonEntrar.addEventListener("click", entrarEnLaAplicacion);
 botonEntrar.focus({ preventScroll: true });
 
 const activarPestana = (pestanaActiva) => {
-  document.dispatchEvent(
-    new CustomEvent("seccion-cambiada", {
-      detail: {
-        panel: pestanaActiva.getAttribute("aria-controls"),
-      },
-    }),
-  );
-
   pestanas.forEach((pestana) => {
     const estaActiva = pestana === pestanaActiva;
     const panel = document.getElementById(pestana.getAttribute("aria-controls"));
@@ -58,6 +51,15 @@ const activarPestana = (pestanaActiva) => {
     pestana.tabIndex = estaActiva ? 0 : -1;
     panel.hidden = !estaActiva;
   });
+
+  document.dispatchEvent(
+    new CustomEvent("seccion-cambiada", {
+      detail: {
+        panel: pestanaActiva.getAttribute("aria-controls"),
+      },
+    }),
+  );
+  window.gestorFinanzasGuia.actualizarReserva();
 };
 
 const manejarTeclasDePestanas = (event) => {
@@ -83,6 +85,15 @@ const manejarTeclasDePestanas = (event) => {
 };
 
 window.gestorFinanzasGuia = {
+  actualizarReserva: () => {
+    const guiaVisible = [
+      ...document.querySelectorAll(".guia-interactiva:not([hidden])"),
+    ].some((tarjeta) => tarjeta.getClientRects().length > 0);
+    document.body.classList.toggle(
+      "guia-interactiva-activa",
+      guiaVisible,
+    );
+  },
   colocarTarjeta: (tarjeta, objetivos) => {
     const objetivo = objetivos[objetivos.length - 1];
     if (!objetivo) {
@@ -107,9 +118,30 @@ window.gestorFinanzasGuia = {
       const altoVentana = document.documentElement.clientHeight;
       if (anchoVentana <= 480 && altoVentana <= 650) {
         tarjeta.style.left = `${margen}px`;
-        tarjeta.style.top = `${margen}px`;
+        tarjeta.style.top = "auto";
         tarjeta.style.right = "auto";
-        tarjeta.style.bottom = "auto";
+        tarjeta.style.bottom = `${margen}px`;
+        const bordeVisible = altoVentana - rectTarjeta.height - margen - separacion;
+        const desborde = rectObjetivo.bottom - bordeVisible;
+        if (desborde > 0) {
+          let contenedorDesplazable = objetivo.parentElement;
+          while (
+            contenedorDesplazable &&
+            contenedorDesplazable !== document.body
+          ) {
+            const estilo = window.getComputedStyle(contenedorDesplazable);
+            if (
+              ["auto", "scroll"].includes(estilo.overflowY) &&
+              contenedorDesplazable.scrollHeight >
+                contenedorDesplazable.clientHeight
+            ) {
+              contenedorDesplazable.scrollTop += desborde;
+              return;
+            }
+            contenedorDesplazable = contenedorDesplazable.parentElement;
+          }
+          window.scrollBy(0, desborde);
+        }
         return;
       }
 
