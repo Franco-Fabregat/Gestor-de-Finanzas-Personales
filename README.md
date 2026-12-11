@@ -4,24 +4,19 @@
 
 Este proyecto es una aplicación web sencilla para registrar ingresos y gastos, consultar sus totales y balance, preparar planificaciones mensuales y contrastar una planificación con los movimientos reales del mismo mes.
 
-La aplicación está hecha con HTML, CSS y JavaScript vanilla; no requiere un proceso de compilación. Supabase Auth protege el acceso mediante Google. Los movimientos reales se guardan como filas independientes en `movimientos`; cada planificación se guarda como una fila de `planificaciones` con su lista completa de conceptos en JSONB. El navegador mantiene una copia local para recuperación y reintenta sincronizar los cambios pendientes al iniciar sesión.
+La aplicación está hecha con HTML, CSS y JavaScript vanilla; no requiere un proceso de compilación. Temporalmente funciona sin registro ni conexión a Supabase: los movimientos y planificaciones se guardan en `localStorage` del navegador.
 
-Al iniciar sesión por primera vez, si la cuenta todavía no tiene registros en la nube, se copian los datos locales existentes. Si ya hay datos remotos, esos datos son los que carga la aplicación. Los movimientos se asocian a su fecha real; las planificaciones conservan mes y año. La app muestra en Comparación únicamente planes y movimientos del mes actual.
+Los movimientos se asocian a su fecha real y las planificaciones conservan mes y año. La app muestra en Comparación únicamente planes y movimientos del mes actual. Los datos se mantienen en el mismo navegador y origen; no se sincronizan entre dispositivos.
 
-### Configuración de Supabase
+### Integración de Supabase (inactiva temporalmente)
 
-1. Antes de ejecutar [`supabase/migration.sql`](./supabase/migration.sql), confirma que las tablas existentes y sus columnas (`user_id`, `created_at`, `concepto`, `monto`, `tipo`, `categoria`) coincidan con lo que espera el script. La migración está preparada, pero todavía no se ha aplicado; agrega fecha y campos de planificación y activa políticas RLS por `user_id`.
-2. En Supabase Auth, habilita Google y permite como URL de redirección la URL exacta donde se publica la app (por ejemplo, `http://localhost:5500/index.html` para desarrollo local y la URL HTTPS de producción).
-3. En Google Cloud Console, registra la URL de callback que muestra la configuración del proveedor Google de Supabase.
-4. Publica la app en `http://localhost` o HTTPS. El flujo OAuth no funciona abriendo `index.html` directamente como `file://`.
+Los módulos y la migración SQL se conservan en [`supabase/`](./supabase/), pero `index.html` no los carga. No se requiere configuración OAuth ni Supabase para usar la aplicación. Los registros que existan únicamente en la nube no se descargan mientras este modo esté activo.
 
-La clave `publishable` está en [`supabase/config.js`](./supabase/config.js) y está diseñada para uso en el navegador; nunca agregues una clave `service_role` al frontend.
-Antes de habilitar usuarios, revisa las políticas que ya existan en ambas tablas y elimina cualquier política antigua que permita acceso público: las políticas permisivas de PostgreSQL se combinan entre sí.
-El archivo [`.gitignore`](./.gitignore) excluye archivos `.env`, claves privadas, credenciales, bases de datos y exportaciones locales. El valor `sb_publishable_...` de `supabase/config.js` es una clave pública, no una clave secreta. `.gitignore` no deja de rastrear archivos que ya estén en Git; si alguna clave privada se publicó previamente, hay que revocarla y rotarla.
+El archivo [`.gitignore`](./.gitignore) excluye archivos `.env`, claves privadas, credenciales, bases de datos y exportaciones locales.
 
 Todos los importes se ingresan en pesos uruguayos (UYU). La conversión desde otras monedas es una posible mejora futura; para mantener cálculos verificables, se debería conservar el importe y la moneda originales junto con el tipo de cambio aplicado y su fecha.
 
-Al abrir la página se muestra una presentación con el nombre y el objetivo del proyecto, en tonos blancos y celestes. El usuario inicia sesión con Google y luego pulsa “Entrar”; la presentación aparece de nuevo al abrir o recargar la página.
+Al abrir la página se muestra una presentación con el nombre y el objetivo del proyecto, en tonos blancos y celestes. Pulsa “Entrar” para abrir la aplicación; la presentación aparece de nuevo al recargar la página.
 
 La guía práctica se puede abrir desde la presentación o desde el encabezado de la aplicación. La primera vez que se entra en Movimientos o Planificación, hay una demostración interactiva independiente para cada sección. Las prácticas usan datos temporales y no modifican los registros. La guía breve de Comparación también se puede aceptar u omitir.
 
@@ -31,26 +26,26 @@ La vista Comparación solo muestra las planificaciones creadas durante el mes ac
 
 Actualmente la aplicación permite:
 
-- Iniciar sesión mediante Google antes de acceder a los datos.
+- Abrir la aplicación sin registro ni inicio de sesión.
 - Registrar ingresos y gastos reales con fecha, descripción e importe positivo en UYU.
 - Consultar movimientos, totales de ingresos y gastos y balance general.
 - Seleccionar y eliminar uno o varios movimientos con confirmación.
 - Crear planes mensuales con tantos conceptos como se necesiten: ingreso estimado, gasto estimado o dinero actual.
 - Asignar una categoría opcional a cada gasto, y editar o eliminar planes.
 - Ver el restante estimado de un plan y compararlo con los movimientos reales del mismo mes.
-- Sincronizar los registros por cuenta Supabase y conservar una copia local para reintentar cambios cuando la red falla.
+- Conservar movimientos y planificaciones en el almacenamiento local del navegador.
 - Usar demostraciones interactivas para aprender las secciones sin guardar ejemplos.
 
-Al iniciar sesión, los movimientos y planes de meses anteriores se eliminan automáticamente tanto de la copia local como de Supabase, igual que en el comportamiento local original. No es un historial financiero de largo plazo.
+Al iniciar la aplicación, los movimientos y planes de meses anteriores se eliminan automáticamente de la copia local, igual que en el comportamiento local original. No es un historial financiero de largo plazo.
 
 ## Cómo funciona
 
-1. Se abre la app desde un servidor HTTP/HTTPS y se inicia sesión con Google.
-2. Se cargan los registros propios desde Supabase o, si la cuenta está vacía, se migran los datos locales disponibles.
+1. Se abre la app y se pulsa “Entrar”.
+2. Se cargan los registros guardados en el almacenamiento local de ese navegador.
 3. El usuario agrega un movimiento mediante un formulario modal.
 4. Al enviar el formulario, la app:
    - valida la información,
-   - lo guarda localmente y lo sincroniza con Supabase,
+   - lo guarda en `localStorage`,
    - y actualiza la lista y los resúmenes.
 5. Se pueden seleccionar y eliminar varios movimientos con confirmación.
 
@@ -63,7 +58,7 @@ Al iniciar sesión, los movimientos y planes de meses anteriores se eliminan aut
   - manejar eventos,
   - validar formularios,
   - actualizar la lista y los totales.
-- Supabase JS para autenticación, acceso a Postgres y sincronización.
+- `localStorage` para persistencia local en el navegador.
 
 ## Propósito del proyecto
 
@@ -99,12 +94,12 @@ Las recomendaciones podrían mostrarse en avisos rectangulares dentro de la pant
 
 - `index.html`: punto de entrada, mantiene el marcado y los diálogos de la aplicación.
 - `comunes/`: navegación compartida y estilos de bienvenida, ayuda y elementos comunes.
-- `storage.js`: carga, migra y sincroniza los datos locales y remotos.
-- `supabase/`: configuración pública, inicio de sesión Google y migración SQL.
+- `storage.js`: carga, valida y guarda los datos en `localStorage`.
+- `supabase/`: configuración, inicio de sesión Google y migración SQL conservados, pero inactivos en el flujo principal.
 - `movimientos/`: lógica y estilos de la sección Movimientos.
 - `planificacion/`: lógica y estilos de Planificación.
 
-La aplicación debe servirse desde un origen HTTP/HTTPS para usar Google OAuth. Los datos sincronizados están asociados a la cuenta Google; la copia local se usa como respaldo temporal de sincronización.
+Se recomienda servir la aplicación desde `http://localhost` o HTTPS. Los datos dependen del almacenamiento del navegador y del origen; limpiar los datos del navegador los elimina. No se sincronizan con Supabase ni con otros dispositivos.
 
 ## Implementaciones próximas
 
