@@ -66,6 +66,10 @@ const formatoMonto = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 const formatearMonto = (cantidad) => `$${formatoMonto.format(cantidad)}`;
+const obtenerFechaLocalMovimiento = () => {
+  const ahora = new Date();
+  return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}-${String(ahora.getDate()).padStart(2, "0")}`;
+};
 
 const actualizarEstadoEliminacion = () => {
   const cantidadSeleccionada = movimientosSeleccionados.size;
@@ -167,18 +171,16 @@ const cambiarModoEliminacion = () => {
 };
 
 const eliminarMovimientosSeleccionados = () => {
-  for (
-    let indice = historialInternoDeTransacciones.length - 1;
-    indice >= 0;
-    indice -= 1
-  ) {
-    if (movimientosSeleccionados.has(historialInternoDeTransacciones[indice])) {
-      historialInternoDeTransacciones.splice(indice, 1);
-    }
+  const movimientosActualizados = historialInternoDeTransacciones.filter(
+    (movimiento) => !movimientosSeleccionados.has(movimiento),
+  );
+  if (!almacenamientoFinanzas.guardarMovimientos(movimientosActualizados)) {
+    return;
   }
-
-  almacenamientoFinanzas.guardarMovimientos(
-    historialInternoDeTransacciones,
+  historialInternoDeTransacciones.splice(
+    0,
+    historialInternoDeTransacciones.length,
+    ...movimientosActualizados,
   );
   modoEliminacionActivo = false;
   movimientosSeleccionados.clear();
@@ -286,15 +288,22 @@ function agregarTransaccion(esDemostracion = false) {
     const descripcion = formatearTexto(descripcionValor);
 
     const nuevaTransaccion = {
+      id: almacenamientoFinanzas.generarId(),
       cantidad,
       tipo,
       descripcion,
+      fecha: obtenerFechaLocalMovimiento(),
     };
 
     historialInternoDeTransacciones.push(nuevaTransaccion);
-    almacenamientoFinanzas.guardarMovimientos(
-      historialInternoDeTransacciones,
-    );
+    if (
+      !almacenamientoFinanzas.guardarMovimientos(
+        historialInternoDeTransacciones,
+      )
+    ) {
+      historialInternoDeTransacciones.pop();
+      return;
+    }
     renderizarMovimientos();
     actualizarResumen();
 

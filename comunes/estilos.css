@@ -128,6 +128,22 @@ body.bienvenida-activa {
   gap: 6px;
 }
 
+.estado-inicio-sesion,
+.error-inicio-sesion {
+  margin: 14px 0 0;
+  color: #536b7b;
+  font-size: 14px;
+}
+
+.error-inicio-sesion {
+  color: #a32323;
+}
+
+.acciones-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
 .boton-ayuda {
   min-height: 40px;
@@ -199,6 +215,20 @@ body.bienvenida-activa {
     font-size: 0;
   }
 
+  .boton-cerrar-sesion {
+    display: block;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .boton-cerrar-sesion::before {
+    content: none;
+  }
+
 
   .boton-ayuda::before {
     position: absolute;
@@ -229,6 +259,14 @@ body.bienvenida-activa {
 
 .encabezado-aplicacion h1 {
   margin: 0;
+}
+
+.usuario-autenticado {
+  max-width: 220px;
+  overflow: hidden;
+  color: #536b7b;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .estado-almacenamiento {
@@ -520,9 +558,7 @@ header {
 #confirmarEliminacion:hover:not(:disabled),
 #confirmarEliminacion:focus-visible:not(:disabled),
 #aceptarEliminacion:hover:not(:disabled),
-#aceptarEliminacion:focus-visible:not(:disabled),
-#confirmarEliminarTanda:hover:not(:disabled),
-#confirmarEliminarTanda:focus-visible:not(:disabled) {
+#aceptarEliminacion:focus-visible:not(:disabled) {
   border-color: #7f1d1d;
   background-color: #7f1d1d;
   color: #fff;

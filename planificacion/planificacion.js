@@ -86,7 +86,9 @@ const nombresMeses = [
   "Diciembre",
 ];
 const nombresCategorias = {
-  ingreso: "Ingreso esperado",
+  ingreso: "Ingreso estimado",
+  gasto: "Gasto estimado",
+  "dinero-actual": "Dinero que ya tengo",
   alquiler: "Alquiler",
   deuda: "Deuda",
   "gasto-fijo": "Gasto fijo",
@@ -103,8 +105,6 @@ const formatoMontoPlanificacion = new Intl.NumberFormat("en-US", {
 const almacenamientoPlanificacion = window.gestorFinanzasStorage;
 let planificacionesTemporales =
   almacenamientoPlanificacion.obtenerPlanificaciones();
-let planBaseEscenarioEnEdicion = null;
-let instantaneaBaseEscenarioEnEdicion = null;
 let elementoPlanificacionEnEdicion = null;
 let accionConfirmacionPlanificacion = null;
 let estadoGuiaPlanificacion = "inactiva";
@@ -112,10 +112,10 @@ let pasoGuiaPlanificacion = 0;
 let demostracionPlanificacionActiva = false;
 let objetivoResaltadoGuia = null;
 
-const fechaActual = new Date();
-const periodoActual =
-  `${fechaActual.getFullYear()}-${String(fechaActual.getMonth() + 1).padStart(2, "0")}`;
-let periodoEditorPlanificacion = periodoActual;
+const obtenerPeriodoActualPlanificacion = (fecha = new Date()) =>
+  `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
+let periodoEditorPlanificacion = obtenerPeriodoActualPlanificacion();
+const tipoDineroActual = "dinero-actual";
 const claveGuiaPlanificacion = "gestorFinanzas.guiaPlanificacion.v1";
 
 const guiaPlanificacionYaVista = () => {
@@ -219,7 +219,7 @@ const renderizarGuiaPlanificacion = () => {
       {
         titulo: "Anota un ingreso",
         mensaje:
-          "Escribe Salario en Concepto, elige Ingreso y escribe 20000 en Importe. Es un ejemplo de 20.000 UYU.",
+          "Escribe Salario en Concepto, elige Ingreso estimado y escribe 20000 en Importe. Es un ejemplo de 20.000 UYU.",
       },
       {
         titulo: "Agrega otro concepto",
@@ -229,7 +229,7 @@ const renderizarGuiaPlanificacion = () => {
       {
         titulo: "Anota un gasto",
         mensaje:
-          "Escribe Alquiler, elige Gasto y escribe 8000 en Importe. Es un ejemplo de 8.000 UYU.",
+          "Escribe Alquiler, elige Gasto estimado y escribe 8000 en Importe. Es un ejemplo de 8.000 UYU.",
       },
       {
         titulo: "Guarda la práctica",
@@ -379,8 +379,9 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   tipo.setAttribute("aria-label", "Tipo de concepto");
   crearOpciones(tipo, [
     ["", "Selecciona un tipo"],
-    ["ingreso", "Ingreso"],
-    ["gasto", "Gasto"],
+    ["ingreso", "Ingreso estimado"],
+    ["gasto", "Gasto estimado"],
+    [tipoDineroActual, "Dinero que ya tengo"],
   ]);
 
   detallesConcepto.className = "detalles-concepto";
@@ -401,10 +402,10 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   detallesConcepto.append(resumenDetalles, camposDetalles);
 
   tipo.addEventListener("change", () => {
-    const esIngreso = tipo.value === "ingreso";
-    detallesConcepto.hidden = esIngreso;
-    detallesConcepto.open = !esIngreso;
-    if (esIngreso) {
+    const esGasto = tipo.value === "gasto";
+    detallesConcepto.hidden = !esGasto;
+    detallesConcepto.open = esGasto;
+    if (!esGasto) {
       categoria.value = "";
     }
   });
@@ -422,11 +423,10 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   if (conceptoExistente) {
     fila.dataset.conceptoId = conceptoExistente.id;
     concepto.value = conceptoExistente.nombre;
-    const esIngreso = conceptoExistente.tipo === "ingreso";
-    tipo.value = esIngreso ? "ingreso" : "gasto";
+    tipo.value = conceptoExistente.tipo;
     tipo.dispatchEvent(new Event("change"));
-    if (!esIngreso) {
-      const categoriaGuardada = conceptoExistente.tipo;
+    if (conceptoExistente.categoria) {
+      const categoriaGuardada = conceptoExistente.categoria;
       if (
         ![...categoria.options].some(
           (opcion) => opcion.value === categoriaGuardada,
@@ -438,7 +438,7 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
           nombresCategorias[categoriaGuardada] || categoriaGuardada;
         categoria.appendChild(opcionCategoriaGuardada);
       }
-      categoria.value = conceptoExistente.tipo;
+      categoria.value = categoriaGuardada;
     }
     monto.value = String(conceptoExistente.monto);
   }
@@ -460,7 +460,7 @@ const crearFilaConcepto = (cuerpoTabla, conceptoExistente = null) => {
   cuerpoTabla.appendChild(fila);
 };
 
-const crearTablaConceptos = (idTanda = null) => {
+const crearTablaConceptos = () => {
   const seccion = document.createElement("section");
   const contenedorTabla = document.createElement("div");
   const tabla = document.createElement("table");
@@ -471,7 +471,6 @@ const crearTablaConceptos = (idTanda = null) => {
   const textoBotonAgregarConcepto = document.createElement("span");
 
   seccion.className = "conceptos-editor";
-  seccion.dataset.tandaId = idTanda || generarIdPlanificacion();
   contenedorTabla.className = "tabla-planificacion-scroll";
   tabla.className = "tabla-planificacion";
   tabla.setAttribute("aria-label", "Conceptos de la planificación");
@@ -507,11 +506,11 @@ const crearTablaConceptos = (idTanda = null) => {
   crearFilaConcepto(cuerpoTabla);
 };
 
-const prepararEditor = (periodo = periodoActual) => {
+const prepararEditor = (
+  periodo = obtenerPeriodoActualPlanificacion(),
+) => {
   periodoEditorPlanificacion = periodo;
   listaConceptosPlanificacion.textContent = "";
-  planBaseEscenarioEnEdicion = null;
-  instantaneaBaseEscenarioEnEdicion = null;
   elementoPlanificacionEnEdicion = null;
   tituloEditorPlanificacion.textContent = "Preparar planificación";
   descripcionEditorPlanificacion.textContent =
@@ -530,111 +529,10 @@ const formatearSaldoCentavos = (centavos) => {
   return `${signo}$${formatoMontoPlanificacion.format(Math.abs(centavos) / 100)}`;
 };
 
-const formatearDiferenciaCentavos = (centavos) => {
-  const signo = centavos > 0 ? "+" : centavos < 0 ? "-" : "";
-  return `${signo}$${formatoMontoPlanificacion.format(Math.abs(centavos) / 100)}`;
-};
-
 const mostrarPeriodo = (plan) =>
   `${nombresMeses[plan.mes]} ${plan.anio}`;
 
-const generarIdPlanificacion = () =>
-  `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-const copiarPlanificacionParaComparacion = (plan) => ({
-  id: plan.id,
-  mes: plan.mes,
-  anio: plan.anio,
-  divididoEnTandas: plan.divididoEnTandas,
-  tandas: plan.tandas.map((tanda) => ({
-    id: tanda.id,
-    conceptos: tanda.conceptos.map((concepto) => ({ ...concepto })),
-  })),
-});
-
-const describirEstructuraPlanificacion = (plan) =>
-  plan.divididoEnTandas
-    ? `${plan.tandas.length} ${plan.tandas.length === 1 ? "tanda" : "tandas"}`
-    : "Mes completo";
-
-const obtenerConceptosConTanda = (plan) =>
-  plan.tandas.flatMap((tanda, indiceTanda) =>
-    tanda.conceptos.map((concepto) => ({ ...concepto, indiceTanda })),
-  );
-
-const compararPlanificaciones = (original, escenario) => {
-  const cambios = [];
-  const conceptosOriginales = obtenerConceptosConTanda(original);
-  const conceptosEscenario = obtenerConceptosConTanda(escenario);
-  const conceptosEscenarioPorId = new Map(
-    conceptosEscenario.map((concepto) => [concepto.id, concepto]),
-  );
-
-  if (
-    original.divididoEnTandas !== escenario.divididoEnTandas ||
-    original.tandas.length !== escenario.tandas.length
-  ) {
-    cambios.push({
-      tipo: "estructura",
-      texto: `Organización · ${describirEstructuraPlanificacion(original)} → ${describirEstructuraPlanificacion(escenario)}`,
-    });
-  }
-
-  conceptosOriginales.forEach((conceptoOriginal) => {
-    const conceptoEscenario = conceptosEscenarioPorId.get(conceptoOriginal.id);
-    if (!conceptoEscenario) {
-      cambios.push({
-        tipo: "eliminado",
-        texto: `${conceptoOriginal.nombre} · eliminado · ${formatearMontoPlanificacion(conceptoOriginal.monto)}`,
-      });
-      return;
-    }
-
-    conceptosEscenarioPorId.delete(conceptoOriginal.id);
-    const detalles = [];
-    const nombre = conceptoOriginal.nombre === conceptoEscenario.nombre
-      ? conceptoOriginal.nombre
-      : `${conceptoOriginal.nombre} → ${conceptoEscenario.nombre}`;
-
-    if (
-      Math.round(conceptoOriginal.monto * 100) !==
-      Math.round(conceptoEscenario.monto * 100)
-    ) {
-      detalles.push(
-        `${formatearMontoPlanificacion(conceptoOriginal.monto)} → ${formatearMontoPlanificacion(conceptoEscenario.monto)}`,
-      );
-    }
-    if (conceptoOriginal.tipo !== conceptoEscenario.tipo) {
-      detalles.push(
-        `Tipo ${nombresCategorias[conceptoOriginal.tipo]} → ${nombresCategorias[conceptoEscenario.tipo]}`,
-      );
-    }
-    if (conceptoOriginal.indiceTanda !== conceptoEscenario.indiceTanda) {
-      const tandaOriginal = original.divididoEnTandas
-        ? `Tanda ${conceptoOriginal.indiceTanda + 1}`
-        : "Mes completo";
-      const tandaEscenario = escenario.divididoEnTandas
-        ? `Tanda ${conceptoEscenario.indiceTanda + 1}`
-        : "Mes completo";
-      detalles.push(`${tandaOriginal} → ${tandaEscenario}`);
-    }
-    if (detalles.length > 0) {
-      cambios.push({
-        tipo: "modificado",
-        texto: `${nombre} · ${detalles.join(" · ")}`,
-      });
-    }
-  });
-
-  conceptosEscenarioPorId.forEach((concepto) => {
-    cambios.push({
-      tipo: "agregado",
-      texto: `${concepto.nombre} · agregado · ${formatearMontoPlanificacion(concepto.monto)}`,
-    });
-  });
-
-  return cambios;
-};
+const generarIdPlanificacion = () => almacenamientoPlanificacion.generarId();
 
 const crearBotonIconoPlanificacion = (
   icono,
@@ -652,53 +550,37 @@ const crearBotonIconoPlanificacion = (
   return boton;
 };
 
-const crearLineaTicket = (concepto, etiquetaTanda = "") => {
+const crearLineaTicket = (concepto) => {
   const elemento = document.createElement("li");
   const informacion = document.createElement("div");
   const nombre = document.createElement("span");
   const monto = document.createElement("span");
   const detalles = document.createElement("p");
   const datosCategoria = [nombresCategorias[concepto.tipo]];
-
-  if (etiquetaTanda) {
-    datosCategoria.push(etiquetaTanda);
+  if (concepto.categoria) {
+    datosCategoria.push(nombresCategorias[concepto.categoria] || concepto.categoria);
   }
 
-  const esIngreso = concepto.tipo === "ingreso";
-  elemento.className = `linea-ticket ${esIngreso ? "linea-ticket--ingreso" : "linea-ticket--egreso"}`;
+  const esDisponible =
+    concepto.tipo === "ingreso" || concepto.tipo === tipoDineroActual;
+  elemento.className = `linea-ticket ${esDisponible ? "linea-ticket--ingreso" : "linea-ticket--egreso"}`;
   informacion.className = "informacion-linea-ticket";
   nombre.textContent = concepto.nombre;
   monto.className = "monto-linea-ticket";
-  monto.textContent = `${esIngreso ? "+" : "-"}${formatearMontoPlanificacion(concepto.monto)}`;
+  monto.textContent = `${esDisponible ? "+" : "-"}${formatearMontoPlanificacion(concepto.monto)}`;
   detalles.textContent = datosCategoria.join(" · ");
   informacion.append(nombre, detalles);
   elemento.append(informacion, monto);
   return elemento;
 };
 
-const calcularSaldosTandas = (tandas) => {
-  let saldoAcumuladoCentavos = 0;
-
-  return tandas.map((tanda) => {
-    const ingresosCentavos = tanda.conceptos.reduce(
-      (total, concepto) =>
-        concepto.tipo === "ingreso"
-          ? total + Math.round(concepto.monto * 100)
-          : total,
-      0,
-    );
-    const egresosCentavos = tanda.conceptos.reduce(
-      (total, concepto) =>
-        concepto.tipo !== "ingreso"
-          ? total + Math.round(concepto.monto * 100)
-          : total,
-      0,
-    );
-
-    saldoAcumuladoCentavos += ingresosCentavos - egresosCentavos;
-    return saldoAcumuladoCentavos;
-  });
-};
+const calcularSaldoPlanificacion = (conceptos) =>
+  conceptos.reduce((saldo, concepto) => {
+    const importe = Math.round(concepto.monto * 100);
+    return concepto.tipo === "ingreso" || concepto.tipo === tipoDineroActual
+      ? saldo + importe
+      : saldo - importe;
+  }, 0);
 
 const crearFilaRestanteTicket = (saldoCentavos) => {
   const fila = document.createElement("div");
@@ -720,30 +602,18 @@ const crearTarjetaPlanificacion = (plan) => {
   const lista = document.createElement("ul");
   const accionesEdicion = document.createElement("div");
   const acciones = document.createElement("div");
-  const botonCrearEscenario = document.createElement("button");
-  const saldosTandas = calcularSaldosTandas(plan.tandas);
-  const conceptos = plan.tandas.flatMap((tanda, indice) =>
-    tanda.conceptos.map((concepto) => ({
-      concepto,
-      etiquetaTanda: plan.divididoEnTandas ? `Tanda ${indice + 1}` : "",
-    })),
-  );
-  const cantidadTandas = plan.divididoEnTandas ? plan.tandas.length : 0;
-  const mostrarDetalle = conceptos.length > 3 || cantidadTandas > 1;
+  const conceptos = plan.conceptos;
+  const saldo = calcularSaldoPlanificacion(conceptos);
+  const mostrarDetalle = conceptos.length > 3;
 
   tarjeta.className = "tarjeta-planificacion";
   accionesEdicion.className = "acciones-icono-planificacion";
   acciones.className = "acciones-tarjeta-planificacion";
   encabezado.className = "encabezado-tarjeta-planificacion";
   titulo.textContent = mostrarPeriodo(plan);
-  const resumenTandas = !plan.divididoEnTandas
-    ? "Mes completo"
-    : cantidadTandas === 1
-      ? "1 tanda"
-      : `${cantidadTandas} tandas`;
   const resumenConceptos =
     conceptos.length === 1 ? "1 concepto" : `${conceptos.length} conceptos`;
-  resumen.textContent = `${resumenTandas} · ${resumenConceptos}`;
+  resumen.textContent = resumenConceptos;
   lista.className = "resumen-conceptos-planificacion";
   accionesEdicion.append(
     crearBotonIconoPlanificacion(
@@ -760,15 +630,13 @@ const crearTarjetaPlanificacion = (plan) => {
     ),
   );
 
-  conceptos.slice(0, 3).forEach(({ concepto, etiquetaTanda }) => {
-    lista.appendChild(crearLineaTicket(concepto, etiquetaTanda));
+  conceptos.slice(0, 3).forEach((concepto) => {
+    lista.appendChild(crearLineaTicket(concepto));
   });
 
   encabezado.append(titulo, resumen);
   tarjeta.append(encabezado, accionesEdicion, lista);
-  tarjeta.appendChild(
-    crearFilaRestanteTicket(saldosTandas[saldosTandas.length - 1]),
-  );
+  tarjeta.appendChild(crearFilaRestanteTicket(saldo));
 
   if (mostrarDetalle) {
     const botonVerMas = document.createElement("button");
@@ -785,128 +653,8 @@ const crearTarjetaPlanificacion = (plan) => {
     acciones.appendChild(botonVerMas);
   }
 
-  botonCrearEscenario.type = "button";
-  botonCrearEscenario.className = "boton-crear-escenario";
-  botonCrearEscenario.textContent = "Crear escenario";
-  botonCrearEscenario.setAttribute(
-    "aria-label",
-    `Crear un escenario comparativo para ${mostrarPeriodo(plan)}`,
-  );
-  botonCrearEscenario.addEventListener("click", () =>
-    abrirEditorEscenario(plan),
-  );
-  acciones.appendChild(botonCrearEscenario);
   tarjeta.appendChild(acciones);
-
-  if (plan.escenarios && plan.escenarios.length > 0) {
-    tarjeta.appendChild(crearAcordeonEscenarios(plan));
-  }
-
   return tarjeta;
-};
-
-const crearTarjetaEscenario = (escenario, planBase, indice) => {
-  const tarjeta = document.createElement("article");
-  const encabezadoTarjeta = document.createElement("div");
-  const encabezado = document.createElement("h4");
-  const accionesEdicion = document.createElement("div");
-  const cambios = document.createElement("div");
-  const resumenSaldos = document.createElement("div");
-  const restanteFinal = document.createElement("p");
-  const variacionFinal = document.createElement("p");
-  const botonDetalle = document.createElement("button");
-  const snapshot = escenario.baseSnapshot;
-  const cambiosDetectados = compararPlanificaciones(
-    snapshot,
-    escenario,
-  );
-  const saldosBase = calcularSaldosTandas(snapshot.tandas);
-  const saldosEscenario = calcularSaldosTandas(escenario.tandas);
-  const saldoBase =
-    saldosBase.length > 0 ? saldosBase[saldosBase.length - 1] : 0;
-  const saldoEscenario =
-    saldosEscenario.length > 0
-      ? saldosEscenario[saldosEscenario.length - 1]
-      : 0;
-  const variacion = saldoEscenario - saldoBase;
-
-  tarjeta.className = "tarjeta-escenario";
-  encabezadoTarjeta.className = "encabezado-tarjeta-escenario";
-  encabezado.textContent = escenario.nombre || `Escenario ${indice + 1}`;
-  accionesEdicion.className = "acciones-icono-planificacion";
-  accionesEdicion.append(
-    crearBotonIconoPlanificacion(
-      "✎",
-      `Editar ${encabezado.textContent}`,
-      "",
-      () => abrirEditorPlanificacion(escenario, planBase),
-    ),
-    crearBotonIconoPlanificacion(
-      "×",
-      `Eliminar ${encabezado.textContent}`,
-      "boton-destructivo",
-      () => solicitarEliminarEscenario(escenario, planBase),
-    ),
-  );
-  encabezadoTarjeta.append(encabezado, accionesEdicion);
-  cambios.className = "lista-cambios-escenario";
-  if (cambiosDetectados.length === 0) {
-    const sinCambios = document.createElement("span");
-    sinCambios.className = "cambio-escenario cambio-escenario--sin-cambios";
-    sinCambios.textContent = "Sin cambios respecto de la planificación base";
-    cambios.appendChild(sinCambios);
-  } else {
-    cambiosDetectados.forEach((cambio) => {
-      const etiqueta = document.createElement("span");
-      etiqueta.className = `cambio-escenario cambio-escenario--${cambio.tipo}`;
-      etiqueta.textContent = cambio.texto;
-      cambios.appendChild(etiqueta);
-    });
-  }
-
-  resumenSaldos.className = "resumen-saldos-escenario";
-  const montoFinal = document.createElement("strong");
-  montoFinal.textContent = formatearSaldoCentavos(saldoEscenario);
-  restanteFinal.append("Restante final: ", montoFinal);
-  const montoVariacion = document.createElement("strong");
-  montoVariacion.textContent = formatearDiferenciaCentavos(variacion);
-  montoVariacion.className =
-    variacion > 0
-      ? "variacion-escenario--positiva"
-      : variacion < 0
-        ? "variacion-escenario--negativa"
-        : "variacion-escenario--neutra";
-  variacionFinal.append("Variación frente al original: ", montoVariacion);
-  resumenSaldos.append(restanteFinal, variacionFinal);
-
-  botonDetalle.type = "button";
-  botonDetalle.className = "boton-ver-mas";
-  botonDetalle.textContent = "Ver detalle";
-  botonDetalle.setAttribute(
-    "aria-label",
-    `Ver detalle de ${encabezado.textContent}`,
-  );
-  botonDetalle.addEventListener("click", () =>
-    mostrarDetallePlanificacion(escenario),
-  );
-  tarjeta.append(encabezadoTarjeta, cambios, resumenSaldos, botonDetalle);
-  return tarjeta;
-};
-
-const crearAcordeonEscenarios = (plan) => {
-  const acordeon = document.createElement("details");
-  const encabezado = document.createElement("summary");
-  const lista = document.createElement("div");
-
-  acordeon.className = "acordeon-escenarios";
-  acordeon.open = true;
-  encabezado.textContent = `Escenarios comparativos (${plan.escenarios.length})`;
-  lista.className = "lista-escenarios";
-  plan.escenarios.forEach((escenario, indice) => {
-    lista.appendChild(crearTarjetaEscenario(escenario, plan, indice));
-  });
-  acordeon.append(encabezado, lista);
-  return acordeon;
 };
 
 const renderizarPlanificaciones = () => {
@@ -923,66 +671,50 @@ const renderizarPlanificaciones = () => {
 };
 
 const mostrarDetallePlanificacion = (plan) => {
-  tituloDetallePlanificacion.textContent = plan.baseSnapshot
-    ? `Detalle de ${plan.nombre}`
-    : "Detalle de planificación";
+  tituloDetallePlanificacion.textContent = "Detalle de planificación";
   periodoDetallePlanificacion.textContent = mostrarPeriodo(plan);
   contenidoDetallePlanificacion.textContent = "";
-  const saldosTandas = calcularSaldosTandas(plan.tandas);
-
-  plan.tandas.forEach((tanda, indice) => {
-    const seccion = document.createElement("section");
-    const titulo = document.createElement("h3");
-    const lista = document.createElement("ul");
-
-    seccion.className = "detalle-tanda-planificacion ticket-planificacion";
-    titulo.textContent = plan.divididoEnTandas
-      ? `Tanda ${indice + 1}`
-      : "Mes completo";
-    lista.className = "lineas-ticket";
-    tanda.conceptos.forEach((concepto) => {
-      lista.appendChild(crearLineaTicket(concepto));
-    });
-    seccion.append(
-      titulo,
-      lista,
-      crearFilaRestanteTicket(saldosTandas[indice]),
-    );
-    contenidoDetallePlanificacion.appendChild(seccion);
+  const seccion = document.createElement("section");
+  const lista = document.createElement("ul");
+  seccion.className = "ticket-planificacion";
+  lista.className = "lineas-ticket";
+  plan.conceptos.forEach((concepto) => {
+    lista.appendChild(crearLineaTicket(concepto));
   });
-
+  seccion.append(
+    lista,
+    crearFilaRestanteTicket(calcularSaldoPlanificacion(plan.conceptos)),
+  );
+  contenidoDetallePlanificacion.appendChild(seccion);
   detallePlanificacion.showModal();
 };
 
-const construirPlanificacion = () => ({
-  id: generarIdPlanificacion(),
-  mes: Number(periodoEditorPlanificacion.split("-")[1]),
-  anio: Number(periodoEditorPlanificacion.split("-")[0]),
-  divididoEnTandas: false,
-  creadaEn: new Date().toISOString(),
-  tandas: [
-    {
-      id:
-        listaConceptosPlanificacion.querySelector(".conceptos-editor")
-          .dataset.tandaId ||
-        generarIdPlanificacion(),
-      conceptos: [
-        ...listaConceptosPlanificacion.querySelectorAll(
-          ".conceptos-editor tbody tr",
-        ),
-      ].map((fila) => {
-        const esIngreso = fila.querySelector('[name="tipo"]').value === "ingreso";
-        const categoria = fila.querySelector('[name="categoria"]').value;
-        return {
-          id: fila.dataset.conceptoId || generarIdPlanificacion(),
-          nombre: fila.querySelector('[name="concepto"]').value.trim(),
-          tipo: esIngreso ? "ingreso" : categoria || "otro",
-          monto: Number(fila.querySelector('[name="monto"]').value),
-        };
-      }),
-    },
-  ],
-});
+const construirPlanificacion = () => {
+  const fechaCreacion = new Date();
+  const esNuevaPlanificacion = !elementoPlanificacionEnEdicion;
+  const periodo = esNuevaPlanificacion
+    ? obtenerPeriodoActualPlanificacion(fechaCreacion)
+    : periodoEditorPlanificacion;
+  const [anio, mes] = periodo.split("-").map(Number);
+
+  return {
+    id: generarIdPlanificacion(),
+    mes,
+    anio,
+    creadaEn: fechaCreacion.toISOString(),
+    conceptos: [
+      ...listaConceptosPlanificacion.querySelectorAll(
+        ".conceptos-editor tbody tr",
+      ),
+    ].map((fila) => ({
+      id: fila.dataset.conceptoId || generarIdPlanificacion(),
+      nombre: fila.querySelector('[name="concepto"]').value.trim(),
+      tipo: fila.querySelector('[name="tipo"]').value,
+      categoria: fila.querySelector('[name="categoria"]').value || null,
+      monto: Number(fila.querySelector('[name="monto"]').value),
+    })),
+  };
+};
 
 const solicitarConfirmacionPlanificacion = ({
   titulo,
@@ -1021,84 +753,39 @@ const resolverConfirmacionPlanificacion = (aceptar) => {
   }
 };
 
-const generarNombreEscenario = (planBase) => {
-  const numerosUsados = new Set(
-    planBase.escenarios
-      .map((escenario) => /^Escenario (\d+)$/.exec(escenario.nombre || ""))
-      .filter(Boolean)
-      .map((coincidencia) => Number(coincidencia[1])),
-  );
-  let numero = 1;
-  while (numerosUsados.has(numero)) {
-    numero += 1;
-  }
-  return `Escenario ${numero}`;
-};
-
 const solicitarEliminarPlanificacion = (plan) => {
-  const cantidadEscenarios = plan.escenarios.length;
-  const complemento = cantidadEscenarios
-    ? ` También se eliminarán sus ${cantidadEscenarios} ${cantidadEscenarios === 1 ? "escenario asociado" : "escenarios asociados"}.`
-    : "";
   solicitarConfirmacionPlanificacion({
     titulo: "¿Eliminar esta planificación?",
-    mensaje: `Esta acción no se puede deshacer.${complemento}`,
-    textoCancelar: "No, conservar",
-    textoAceptar: "Sí, eliminar",
-    esDestructiva: true,
-    alAceptar: () => {
-      planificacionesTemporales = planificacionesTemporales.filter(
-        (planificacion) => planificacion !== plan,
-      );
-      almacenamientoPlanificacion.guardarPlanificaciones(
-        planificacionesTemporales,
-      );
-      renderizarPlanificaciones();
-    },
-  });
-};
-
-const solicitarEliminarEscenario = (escenario, planBase) => {
-  solicitarConfirmacionPlanificacion({
-    titulo: "¿Eliminar este escenario?",
     mensaje: "Esta acción no se puede deshacer.",
     textoCancelar: "No, conservar",
     textoAceptar: "Sí, eliminar",
     esDestructiva: true,
     alAceptar: () => {
-      planBase.escenarios = planBase.escenarios.filter(
-        (elemento) => elemento !== escenario,
+      const actualizadas = planificacionesTemporales.filter(
+        (planificacion) => planificacion !== plan,
       );
-      almacenamientoPlanificacion.guardarPlanificaciones(
-        planificacionesTemporales,
-      );
+      if (!almacenamientoPlanificacion.guardarPlanificaciones(actualizadas)) {
+        return;
+      }
+      planificacionesTemporales = actualizadas;
       renderizarPlanificaciones();
     },
   });
 };
 
 const guardarEdicionConfirmada = (planActualizado, edicion) => {
-  Object.assign(edicion.plan, planActualizado);
-
-  if (edicion.tipo === "planificacion") {
-    const instantaneaActualizada = copiarPlanificacionParaComparacion(
-      edicion.plan,
-    );
-    edicion.plan.escenarios.forEach((escenario) => {
-      escenario.baseSnapshot = copiarPlanificacionParaComparacion(
-        instantaneaActualizada,
-      );
-      escenario.mes = edicion.plan.mes;
-      escenario.anio = edicion.plan.anio;
-    });
-  }
-
-  elementoPlanificacionEnEdicion = null;
-  planBaseEscenarioEnEdicion = null;
-  instantaneaBaseEscenarioEnEdicion = null;
-  almacenamientoPlanificacion.guardarPlanificaciones(
-    planificacionesTemporales,
+  const actualizadas = planificacionesTemporales.map((planificacion) =>
+    planificacion === edicion.plan ? planActualizado : planificacion,
   );
+  if (!almacenamientoPlanificacion.guardarPlanificaciones(actualizadas)) {
+    errorEditorPlanificacion.textContent =
+      "No se pudo guardar la planificación. Conservamos el formulario para que puedas reintentar.";
+    errorEditorPlanificacion.hidden = false;
+    return;
+  }
+  Object.assign(edicion.plan, planActualizado);
+  planificacionesTemporales = actualizadas;
+  elementoPlanificacionEnEdicion = null;
   renderizarPlanificaciones();
   editorPlanificacion.close();
 };
@@ -1130,20 +817,10 @@ const guardarPlanificacionActual = (event) => {
     plan.id = edicion.plan.id;
     plan.creadaEn = edicion.plan.creadaEn;
 
-    if (edicion.tipo === "planificacion") {
-      plan.escenarios = edicion.plan.escenarios;
-    } else {
-      plan.nombre = edicion.plan.nombre;
-      plan.baseSnapshot = copiarPlanificacionParaComparacion(
-        edicion.planBase,
-      );
-    }
-
     solicitarConfirmacionPlanificacion({
       titulo: "¿Guardar los cambios?",
-      mensaje: edicion.plan.divididoEnTandas || edicion.plan.tandas.length > 1
-        ? "Se actualizarán los datos y la antigua división en tandas se convertirá en una sola lista mensual. Puedes cancelar para conservar el original."
-        : "Se actualizarán los datos de esta planificación. Puedes cancelar para descartar la edición.",
+      mensaje:
+        "Se actualizará la lista de conceptos de esta planificación. Puedes cancelar para descartar la edición.",
       textoCancelar: "No, descartar cambios",
       textoAceptar: "Sí, guardar cambios",
       alAceptar: () => guardarEdicionConfirmada(plan, edicion),
@@ -1152,65 +829,36 @@ const guardarPlanificacionActual = (event) => {
     return;
   }
 
-  if (planBaseEscenarioEnEdicion) {
-    plan.nombre = generarNombreEscenario(planBaseEscenarioEnEdicion);
-    plan.baseSnapshot = instantaneaBaseEscenarioEnEdicion;
-    planBaseEscenarioEnEdicion.escenarios.push(plan);
-  } else {
-    plan.escenarios = [];
-    planificacionesTemporales.push(plan);
+  const actualizadas = [...planificacionesTemporales, plan];
+  if (!almacenamientoPlanificacion.guardarPlanificaciones(actualizadas)) {
+    errorEditorPlanificacion.textContent =
+      "No se pudo guardar la planificación. Conservamos el formulario para que puedas reintentar.";
+    errorEditorPlanificacion.hidden = false;
+    return;
   }
-  almacenamientoPlanificacion.guardarPlanificaciones(planificacionesTemporales);
-  planBaseEscenarioEnEdicion = null;
-  instantaneaBaseEscenarioEnEdicion = null;
+  planificacionesTemporales = actualizadas;
   renderizarPlanificaciones();
   editorPlanificacion.close();
 };
 
 const cargarPlanificacionEnEditor = (plan) => {
-  const seccion =
-    listaConceptosPlanificacion.querySelector(".conceptos-editor");
-  const cuerpoTabla = seccion.querySelector("tbody");
-  seccion.dataset.tandaId = plan.tandas[0]?.id || generarIdPlanificacion();
+  const cuerpoTabla = listaConceptosPlanificacion.querySelector(
+    ".conceptos-editor tbody",
+  );
   cuerpoTabla.textContent = "";
-  plan.tandas
-    .flatMap((tanda) => tanda.conceptos)
-    .forEach((concepto) => crearFilaConcepto(cuerpoTabla, concepto));
+  plan.conceptos.forEach((concepto) => crearFilaConcepto(cuerpoTabla, concepto));
   if (cuerpoTabla.children.length === 0) {
     crearFilaConcepto(cuerpoTabla);
   }
 };
 
-const abrirEditorEscenario = (planBase) => {
-  prepararEditor(
-    `${planBase.anio}-${String(planBase.mes).padStart(2, "0")}`,
-  );
-  planBaseEscenarioEnEdicion = planBase;
-  instantaneaBaseEscenarioEnEdicion =
-    copiarPlanificacionParaComparacion(planBase);
-  tituloEditorPlanificacion.textContent = `Crear escenario de ${mostrarPeriodo(planBase)}`;
-  descripcionEditorPlanificacion.textContent =
-    "Edita esta copia sin cambiar la planificación original. Elige ingreso o gasto y agrega concepto e importe; los detalles son opcionales.";
-  guardarPlanificacion.textContent = "Guardar escenario";
-  cargarPlanificacionEnEditor(planBase);
-  editorPlanificacion.showModal();
-};
-
-const abrirEditorPlanificacion = (plan, planBase = null) => {
+const abrirEditorPlanificacion = (plan) => {
   prepararEditor(`${plan.anio}-${String(plan.mes).padStart(2, "0")}`);
-  elementoPlanificacionEnEdicion = {
-    tipo: planBase ? "escenario" : "planificacion",
-    plan,
-    planBase,
-  };
-  tituloEditorPlanificacion.textContent = planBase
-    ? `Editar ${plan.nombre}`
-    : `Editar planificación · ${mostrarPeriodo(plan)}`;
-  const planTieneTandasPrevias =
-    plan.divididoEnTandas || plan.tandas.length > 1;
-  descripcionEditorPlanificacion.textContent = planTieneTandasPrevias
-    ? "Este plan antiguo usa tandas. Al guardar, sus conceptos quedarán en una sola lista mensual. Cada concepto necesita tipo, nombre e importe."
-    : "Cada concepto necesita tipo, nombre e importe; la categoría es opcional.";
+  elementoPlanificacionEnEdicion = { plan };
+  tituloEditorPlanificacion.textContent =
+    `Editar planificación · ${mostrarPeriodo(plan)}`;
+  descripcionEditorPlanificacion.textContent =
+    "Cada concepto conserva su tipo, categoría e importe; “Dinero que ya tengo” corresponde al inicio del mes.";
   guardarPlanificacion.textContent = "Guardar cambios";
   cargarPlanificacionEnEditor(plan);
   editorPlanificacion.showModal();
@@ -1232,7 +880,7 @@ botonNuevaPlanificacion.addEventListener("click", () => {
   prepararEditor();
   tituloEditorPlanificacion.textContent = "Nueva planificación";
   descripcionEditorPlanificacion.textContent =
-    "Agrega cada ingreso o gasto con su concepto e importe.";
+    "Agrega ingresos y gastos estimados. “Dinero que ya tengo” debe ser el importe disponible al iniciar el mes, antes de registrar sus movimientos.";
   editorPlanificacion.showModal();
 });
 if (!almacenamientoPlanificacion.disponible) {
@@ -1250,8 +898,6 @@ document
   });
 
 editorPlanificacion.addEventListener("close", () => {
-  planBaseEscenarioEnEdicion = null;
-  instantaneaBaseEscenarioEnEdicion = null;
   elementoPlanificacionEnEdicion = null;
   if (demostracionPlanificacionActiva) {
     volverAlInicioDemostracion();
@@ -1308,7 +954,7 @@ const avanzarGuiaPlanificacion = () => {
   if (pasoGuiaPlanificacion === 2) {
     if (!validarConceptoDemostracion(1, "ingreso")) {
       avisoGuiaPlanificacion.textContent =
-        "Completa Salario, elige Ingreso y escribe un importe para continuar.";
+        "Completa Salario, elige Ingreso estimado y escribe un importe para continuar.";
       avisoGuiaPlanificacion.hidden = false;
       return;
     }
@@ -1316,7 +962,7 @@ const avanzarGuiaPlanificacion = () => {
   } else if (pasoGuiaPlanificacion === 4) {
     if (!validarConceptoDemostracion(2, "gasto")) {
       avisoGuiaPlanificacion.textContent =
-        "Completa Alquiler, elige Gasto y escribe un importe para continuar.";
+        "Completa Alquiler, elige Gasto estimado y escribe un importe para continuar.";
       avisoGuiaPlanificacion.hidden = false;
       return;
     }

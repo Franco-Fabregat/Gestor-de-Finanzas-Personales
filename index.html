@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="comunes/estilos.css" />
     <link rel="stylesheet" href="movimientos/estilos.css" />
     <link rel="stylesheet" href="planificacion/estilos.css" />
+    <link rel="stylesheet" href="comparacion/estilos.css" />
   </head>
   <body class="bienvenida-activa">
     <!-- Presentación inicial -->
@@ -23,11 +24,24 @@
         <p class="etiqueta-bienvenida">Finanzas personales, con claridad</p>
         <h1 id="tituloBienvenida">Gestor de Finanzas</h1>
         <p id="objetivoBienvenida" class="objetivo-bienvenida">
-          Organiza tus ingresos y gastos, planifica tus objetivos y explora
-          distintos escenarios para tomar decisiones con más confianza.
+          Registra tus movimientos reales y organiza tus ingresos y gastos
+          mensuales con una planificación clara.
         </p>
         <div class="acciones-bienvenida">
-          <button id="entrarAplicacion" class="boton-bienvenida" type="button">
+          <button
+            id="iniciarSesionGoogle"
+            class="boton-bienvenida"
+            type="button"
+          >
+            Continuar con Google
+          </button>
+          <button
+            id="entrarAplicacion"
+            class="boton-bienvenida"
+            type="button"
+            hidden
+            disabled
+          >
             Entrar
           </button>
           <button
@@ -40,6 +54,8 @@
             Cómo usar
           </button>
         </div>
+        <p id="estadoInicioSesion" class="estado-inicio-sesion" role="status" aria-live="polite"></p>
+        <p id="errorInicioSesion" class="error-inicio-sesion" role="alert" hidden></p>
       </div>
     </section>
     <!-- Ayuda compartida -->
@@ -76,8 +92,8 @@
                 La planificación se asociará al mes actual.
               </li>
               <li>
-                Completa cada fila con un concepto, elige si es ingreso o
-                gasto, e indica el importe en pesos uruguayos (UYU).
+                Completa cada fila con un concepto, elige si es ingreso o gasto,
+                e indica el importe en pesos uruguayos (UYU).
               </li>
               <li>
                 Puedes añadir tantos conceptos como necesites con
@@ -107,8 +123,8 @@
                 En <strong>Movimientos</strong>, pulsa <strong>+</strong>.
               </li>
               <li>
-                Escribe el importe positivo en UYU, selecciona ingreso o gasto
-                y agrega una descripción breve.
+                Escribe el importe positivo en UYU, selecciona ingreso o gasto y
+                agrega una descripción breve.
               </li>
               <li>Pulsa <strong>Agregar</strong> para guardarlo.</li>
             </ol>
@@ -118,9 +134,8 @@
           <summary>Editar, eliminar y probar cambios</summary>
           <div>
             <p>
-              En una planificación, usa el lápiz para editarla, la
-              <strong>×</strong> para eliminarla o <strong>Crear escenario</strong>
-              para probar cambios sin alterar el plan original.
+              En una planificación, usa el lápiz para editarla y la
+              <strong>×</strong> para eliminarla.
             </p>
             <p>
               Para borrar movimientos, pulsa <strong>−</strong>, selecciónalos
@@ -133,13 +148,14 @@
           <div>
             <p>
               <strong>Ingreso:</strong> dinero que recibes o esperas recibir.
-              <strong>Gasto:</strong> dinero que sale. <strong>Restante:</strong>
+              <strong>Gasto:</strong> dinero que sale.
+              <strong>Restante:</strong>
               ingresos menos gastos de la planificación.
             </p>
             <p>
-              La planificación es una proyección y no modifica los
-              movimientos. Los datos se guardan en este navegador y
-              dispositivo; si borras los datos del sitio, se eliminarán.
+              La planificación es una proyección y no modifica los movimientos.
+              Los datos se sincronizan con tu cuenta de Google mediante
+              Supabase.
             </p>
           </div>
         </details>
@@ -149,17 +165,26 @@
     <div id="aplicacion" inert aria-hidden="true">
       <header class="encabezado-aplicacion">
         <h1>Gestor de Finanzas Personales</h1>
-        <button
-          id="abrirAyudaAplicacion"
-          class="boton-ayuda"
-          type="button"
-          aria-haspopup="dialog"
-          aria-controls="modalAyuda"
-          aria-label="Abrir guía práctica"
-          title="Guía práctica"
-        >
-          ? Cómo usar
-        </button>
+        <div class="acciones-encabezado">
+          <button
+            id="abrirAyudaAplicacion"
+            class="boton-ayuda"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="modalAyuda"
+            aria-label="Abrir guía práctica"
+            title="Guía práctica"
+          >
+            ? Cómo usar
+          </button>
+          <button
+            id="cerrarSesion"
+            class="boton-ayuda boton-cerrar-sesion"
+            type="button"
+          >
+            Cerrar sesión
+          </button>
+        </div>
       </header>
       <p
         id="estadoAlmacenamiento"
@@ -333,7 +358,11 @@
             ></p>
             <h3 id="tituloGuiaPlanificacion"></h3>
             <p id="mensajeGuiaPlanificacion"></p>
-            <p id="notaGuiaPlanificacion" class="nota-guia-planificacion" hidden></p>
+            <p
+              id="notaGuiaPlanificacion"
+              class="nota-guia-planificacion"
+              hidden
+            ></p>
             <p
               id="avisoGuiaPlanificacion"
               class="aviso-guia-planificacion"
@@ -341,11 +370,7 @@
               hidden
             ></p>
             <div class="acciones-guia">
-              <button
-                id="anteriorGuiaPlanificacion"
-                type="button"
-                hidden
-              >
+              <button id="anteriorGuiaPlanificacion" type="button" hidden>
                 Atrás
               </button>
               <button id="omitirGuiaPlanificacion" type="button" hidden>
@@ -358,10 +383,10 @@
           </aside>
           <section
             class="lista-planificaciones"
-            aria-label="Planificaciones de esta sesión"
+            aria-label="Planificaciones guardadas en tu cuenta"
           >
             <p id="estadoPlanificaciones" aria-live="polite">
-              Aún no hay planificaciones creadas en esta sesión.
+              Aún no hay planificaciones creadas este mes.
             </p>
             <div
               id="planificacionesGuardadas"
@@ -488,11 +513,187 @@
         </div>
       </dialog>
 
+      <button
+        id="abrirComparacion"
+        class="boton-comparacion"
+        type="button"
+        aria-label="Abrir Comparación"
+        title="Comparación"
+      >
+        <span class="texto-boton-comparacion">Comparación</span>
+        <span class="icono-boton-comparacion" aria-hidden="true">⚖️</span>
+      </button>
+      <aside
+        id="guiaComparacion"
+        class="guia-interactiva guia-comparacion"
+        aria-labelledby="tituloGuiaComparacion"
+        aria-live="polite"
+        hidden
+      >
+        <h3 id="tituloGuiaComparacion">¿Para qué sirve este botón?</h3>
+        <p>
+          Compara lo que estimaste en tu planificación con los ingresos y
+          gastos que registraste este mes. Así puedes revisar cómo va tu plan
+          con tus movimientos reales.
+        </p>
+        <div class="acciones-guia">
+          <button id="omitirGuiaComparacion" type="button">Omitir</button>
+          <button id="aceptarGuiaComparacion" type="button">Aceptar</button>
+        </div>
+      </aside>
+
+      <dialog
+        id="modalComparacion"
+        class="modal-comparacion"
+        aria-labelledby="tituloComparacion"
+      >
+        <header class="encabezado-comparacion">
+          <div>
+            <h2 id="tituloComparacion">Comparación</h2>
+            <p>· Importes en UYU ·</p>
+          </div>
+          <button
+            id="cerrarComparacion"
+            class="boton-cerrar-comparacion"
+            type="button"
+            aria-label="Cerrar comparación"
+          >
+            Cerrar
+          </button>
+        </header>
+        <label class="selector-plan-comparacion" for="planComparacion">
+          Planificación de este mes
+          <select id="planComparacion"></select>
+        </label>
+        <p
+          id="estadoComparacion"
+          class="estado-comparacion"
+          role="status"
+          hidden
+        ></p>
+        <div id="contenidoComparacion" class="contenido-comparacion" hidden>
+          <div class="bloques-comparacion">
+            <section
+              class="bloque-comparacion bloque-comparacion--planificacion"
+              aria-labelledby="tituloBloquePlanificacion"
+            >
+              <h3 id="tituloBloquePlanificacion">Planificación</h3>
+              <dl>
+                <div>
+                  <dt aria-label="Dinero disponible, estimado">
+                    <span
+                      class="etiqueta-comparacion-completa"
+                      aria-hidden="true"
+                      >Dinero disponible • Estimado</span
+                    >
+                    <span
+                      class="etiqueta-comparacion-compacta"
+                      aria-hidden="true"
+                      >Dinero disp. • Estimado</span
+                    >
+                  </dt>
+                  <dd id="dineroDisponibleEstimado"></dd>
+                </div>
+                <div>
+                  <dt aria-label="Dinero destinado, estimado">
+                    <span
+                      class="etiqueta-comparacion-completa"
+                      aria-hidden="true"
+                      >Dinero destinado • Estimado</span
+                    >
+                    <span
+                      class="etiqueta-comparacion-compacta"
+                      aria-hidden="true"
+                      >Dinero dest. • Estimado</span
+                    >
+                  </dt>
+                  <dd id="dineroDestinadoEstimado"></dd>
+                </div>
+                <div>
+                  <dt aria-label="Dinero restante, estimado">
+                    <span
+                      class="etiqueta-comparacion-completa"
+                      aria-hidden="true"
+                      >Dinero restante • Estimado</span
+                    >
+                    <span
+                      class="etiqueta-comparacion-compacta"
+                      aria-hidden="true"
+                      >Dinero rest. • Estimado</span
+                    >
+                  </dt>
+                  <dd id="dineroRestanteEstimado"></dd>
+                </div>
+              </dl>
+            </section>
+            <section
+              class="bloque-comparacion bloque-comparacion--movimientos"
+              aria-labelledby="tituloBloqueMovimientos"
+            >
+              <h3 id="tituloBloqueMovimientos">Movimientos</h3>
+              <dl>
+                <div>
+                  <dt aria-label="Dinero recibido, real">
+                    <span
+                      class="etiqueta-comparacion-completa"
+                      aria-hidden="true"
+                      >Dinero recibido • Real</span
+                    >
+                    <span
+                      class="etiqueta-comparacion-compacta"
+                      aria-hidden="true"
+                      >Dinero recib. • Real</span
+                    >
+                  </dt>
+                  <dd id="dineroRecibidoReal"></dd>
+                </div>
+                <div>
+                  <dt aria-label="Dinero gastado, real">
+                    <span
+                      class="etiqueta-comparacion-completa"
+                      aria-hidden="true"
+                      >Dinero gastado • Real</span
+                    >
+                    <span
+                      class="etiqueta-comparacion-compacta"
+                      aria-hidden="true"
+                      >Dinero gast. • Real</span
+                    >
+                  </dt>
+                  <dd id="dineroGastadoReal"></dd>
+                </div>
+                <div>
+                  <dt aria-label="Dinero restante, real">
+                    <span
+                      class="etiqueta-comparacion-completa"
+                      aria-hidden="true"
+                      >Dinero restante • Real</span
+                    >
+                    <span
+                      class="etiqueta-comparacion-compacta"
+                      aria-hidden="true"
+                      >Dinero rest. • Real</span
+                    >
+                  </dt>
+                  <dd id="dineroRestanteReal"></dd>
+                </div>
+              </dl>
+              <p id="estadoMovimientosComparacion" hidden></p>
+            </section>
+          </div>
+        </div>
+        <p class="nota-comparacion">
+          Esta sección te permite comparar lo que estimaste en tu planificación
+          con tus movimientos reales.
+        </p>
+      </dialog>
+
       <div id="contenedor"></div>
     </div>
-    <script src="comunes/navegacion.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase/config.js"></script>
     <script src="storage.js"></script>
-    <script src="movimientos/movimientos.js"></script>
-    <script src="planificacion/planificacion.js"></script>
+    <script src="comunes/navegacion.js"></script>
+    <script src="supabase/auth.js"></script>
   </body>
 </html>

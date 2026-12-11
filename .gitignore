@@ -1,0 +1,31 @@
+# Local environment and Supabase secrets
+**/.env
+**/.env.*
+!**/.env.example
+supabase/config.local.js
+supabase/.temp/
+supabase/.branches/
+**/*service-account*.json
+**/*service-role*.json
+**/*service_role*.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Local financial exports, backups, and databases
+/exports/
+/backups/
+/local-data/
+**/*.csv
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.dump
+**/*.backup
+**/*.bak
+
+# Local tooling
+*.log
+.DS_Store
+Thumbs.db

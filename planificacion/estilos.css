@@ -122,26 +122,6 @@
 }
 
 
-.encabezado-tarjeta-escenario {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-
-.encabezado-tarjeta-escenario .acciones-icono-planificacion {
-  flex-shrink: 0;
-  margin: -6px -6px 6px 0;
-}
-
-
-.encabezado-tarjeta-escenario h4 {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-
 .resumen-conceptos-planificacion,
 .lineas-ticket {
   display: grid;
@@ -227,8 +207,7 @@
   margin-top: 0;
 }
 
-.boton-ver-mas,
-.boton-crear-escenario {
+.boton-ver-mas {
   width: 100%;
   margin-top: 12px;
   padding: 10px 12px;
@@ -242,106 +221,9 @@
 }
 
 .boton-ver-mas:hover,
-.boton-ver-mas:focus-visible,
-.boton-crear-escenario:hover,
-.boton-crear-escenario:focus-visible {
+.boton-ver-mas:focus-visible {
   background: #edf7f0;
 }
-
-.acordeon-escenarios {
-  margin-top: 16px;
-  border-top: 1px dashed #9ca3af;
-}
-
-
-.acordeon-escenarios summary {
-  padding: 12px 0 4px;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-
-.lista-escenarios {
-  display: grid;
-  gap: 12px;
-  padding-top: 12px;
-}
-
-
-.tarjeta-escenario {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  background: #fff;
-}
-
-
-.tarjeta-escenario h4 {
-  margin: 0 0 10px;
-  font-size: 15px;
-}
-
-
-.lista-cambios-escenario {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-
-.cambio-escenario {
-  max-width: 100%;
-  padding: 6px 9px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  background: #f9fafb;
-  color: #374151;
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-
-.cambio-escenario--agregado {
-  border-color: #a7d7b5;
-  background: #f0f9f2;
-}
-
-
-.cambio-escenario--eliminado {
-  border-color: #e7b6b2;
-  background: #fff5f4;
-}
-
-
-.resumen-saldos-escenario {
-  display: grid;
-  gap: 5px;
-  margin-top: 12px;
-  font-size: 13px;
-}
-
-
-.resumen-saldos-escenario p {
-  margin: 0;
-}
-
-
-.variacion-escenario--positiva {
-  color: #218838;
-}
-
-
-.variacion-escenario--negativa {
-  color: #b42318;
-}
-
-
-.variacion-escenario--neutra {
-  color: #4b5563;
-}
-
 
 #modalConfirmacionPlanificacion .boton-confirmacion-aceptar:hover,
 #modalConfirmacionPlanificacion .boton-confirmacion-aceptar:focus-visible {
@@ -349,11 +231,7 @@
 }
 
 
-#confirmarEliminarTanda {
-  border-color: #c0392b;
-  background-color: #c0392b;
-  color: white;
-}
+
 
 
 .guia-interactiva {
@@ -448,12 +326,6 @@
   border-radius: 4px;
   background-color: #fffefa;
   font-family: "Courier New", monospace;
-}
-
-
-.detalle-tanda-planificacion h3 {
-  margin: 0 0 8px;
-  font-size: 18px;
 }
 
 
@@ -590,7 +462,8 @@
 }
 
 .resaltado-guia-planificacion,
-.resaltado-guia-movimientos {
+.resaltado-guia-movimientos,
+.resaltado-guia-comparacion {
   outline: 3px solid #e6a700 !important;
   outline-offset: 3px;
   box-shadow: 0 0 0 6px rgb(230 167 0 / 18%);

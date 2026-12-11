@@ -40,7 +40,9 @@ const entrarEnLaAplicacion = () => {
 };
 
 botonEntrar.addEventListener("click", entrarEnLaAplicacion);
-botonEntrar.focus({ preventScroll: true });
+if (!botonEntrar.hidden && !botonEntrar.disabled) {
+  botonEntrar.focus({ preventScroll: true });
+}
 
 const activarPestana = (pestanaActiva) => {
   pestanas.forEach((pestana) => {
