@@ -1,7 +1,5 @@
 (() => {
   const claveAlmacenamiento = "gestorFinanzas.data.v1";
-  const clavePendiente = "gestorFinanzas.pendingSync.v1";
-  const clavePropietario = "gestorFinanzas.owner.v1";
   const estadoAlmacenamiento = document.getElementById(
     "estadoAlmacenamiento",
   );
@@ -202,8 +200,6 @@
   let disponible = true;
   let almacenamientoLocalAccesible = true;
   let datosLocalesInvalidos = false;
-  let usuario = null;
-  let colaSincronizacion = Promise.resolve();
 
   let guardado;
   try {
@@ -240,7 +236,7 @@
       disponible = false;
       datosLocalesInvalidos = true;
       mostrarError(
-        "Los datos locales no se pudieron leer. Si hay una copia válida en Supabase, se podrá recuperar desde allí.",
+        "Los datos locales no se pudieron leer. La aplicación funciona sin una copia remota.",
         error,
       );
     }
@@ -252,224 +248,11 @@
       JSON.stringify(nuevoEstado),
     );
   };
-  const serializarPendiente = (estado, eliminados) =>
-    JSON.stringify({ userId: usuario.id, estado, eliminados });
-  const acumularEliminadosPendientes = (estado, eliminados) => {
-    const guardado = window.localStorage.getItem(clavePendiente);
-    const anteriores =
-      guardado === null ? null : JSON.parse(guardado);
-    const eliminadosAnteriores =
-      anteriores && anteriores.userId === usuario.id
-        ? anteriores.eliminados
-        : { movimientos: [], planificaciones: [] };
-    return {
-      movimientos: [
-        ...new Set([
-          ...eliminadosAnteriores.movimientos,
-          ...eliminados.movimientos,
-        ]),
-      ].filter(
-        (id) => !estado.movimientos.some((movimiento) => movimiento.id === id),
-      ),
-      planificaciones: [
-        ...new Set([
-          ...eliminadosAnteriores.planificaciones,
-          ...eliminados.planificaciones,
-        ]),
-      ].filter(
-        (id) =>
-          !estado.planificaciones.some(
-            (planificacion) => planificacion.id === id,
-          ),
-      ),
-    };
-  };
-
-  const crearFilasMovimientos = (movimientos) =>
-    movimientos.map((movimiento) => ({
-      id: movimiento.id,
-      user_id: usuario.id,
-      created_at: movimiento.created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      concepto: movimiento.descripcion,
-      monto: Number.parseFloat(movimiento.cantidad),
-      tipo: movimiento.tipo.toLocaleLowerCase("es"),
-      fecha: movimiento.fecha,
-    }));
-
-  const crearFilasPlanificaciones = (planificaciones) =>
-    planificaciones.map((planificacion) => ({
-      id: planificacion.id,
-      user_id: usuario.id,
-      created_at: planificacion.creadaEn,
-      updated_at: new Date().toISOString(),
-      concepto: null,
-      monto: null,
-      tipo: null,
-      categoria: null,
-      mes: planificacion.mes,
-      anio: planificacion.anio,
-      conceptos: planificacion.conceptos,
-    }));
-
-  const sincronizarTabla = async (tabla, filas, idsEliminados) => {
-    if (filas.length > 0) {
-      const { error: errorUpsert } = await window.supabaseClient
-        .from(tabla)
-        .upsert(filas, { onConflict: "id" });
-      if (errorUpsert) {
-        throw errorUpsert;
-      }
+  const inicializar = () => {
+    if (!almacenamientoLocalAccesible || datosLocalesInvalidos) {
+      return false;
     }
 
-    if (idsEliminados.length > 0) {
-      const { error: errorBorrado } = await window.supabaseClient
-        .from(tabla)
-        .delete()
-        .eq("user_id", usuario.id)
-        .in("id", idsEliminados);
-      if (errorBorrado) {
-        throw errorBorrado;
-      }
-    }
-  };
-
-  const sincronizarEstado = async (estado, eliminados) => {
-    await sincronizarTabla(
-      "movimientos",
-      crearFilasMovimientos(estado.movimientos),
-      eliminados.movimientos,
-    );
-    await sincronizarTabla(
-      "planificaciones",
-      crearFilasPlanificaciones(estado.planificaciones),
-      eliminados.planificaciones,
-    );
-  };
-
-  const programarSincronizacion = (eliminados) => {
-    const instantanea = copiarDatos(datos);
-    const eliminadosAcumulados = acumularEliminadosPendientes(
-      instantanea,
-      eliminados,
-    );
-    const serializada = serializarPendiente(
-      instantanea,
-      eliminadosAcumulados,
-    );
-    window.localStorage.setItem(clavePendiente, serializada);
-    colaSincronizacion = colaSincronizacion
-      .then(() => sincronizarEstado(instantanea, eliminadosAcumulados))
-      .then(() => {
-        if (window.localStorage.getItem(clavePendiente) === serializada) {
-          window.localStorage.removeItem(clavePendiente);
-        }
-        estadoAlmacenamiento.hidden = true;
-        estadoAlmacenamiento.textContent = "";
-      })
-      .catch((error) => {
-        mostrarError(
-          "Los cambios quedaron guardados en este navegador, pero no se pudieron sincronizar con Supabase. Se volverá a intentar al iniciar sesión.",
-          error,
-        );
-      });
-  };
-
-  const leerEstadoRemoto = async () => {
-    const [
-      { data: movimientos, error: errorMovimientos },
-      { data: planificaciones, error: errorPlanificaciones },
-    ] = await Promise.all([
-      window.supabaseClient
-        .from("movimientos")
-        .select("*")
-        .eq("user_id", usuario.id),
-      window.supabaseClient
-        .from("planificaciones")
-        .select("*")
-        .eq("user_id", usuario.id),
-    ]);
-    if (errorMovimientos) {
-      throw errorMovimientos;
-    }
-    if (errorPlanificaciones) {
-      throw errorPlanificaciones;
-    }
-
-    return {
-      version: 1,
-      movimientos: movimientos.map(normalizarMovimiento),
-      planificaciones: planificaciones.map((fila) =>
-        normalizarPlanificacion({
-          ...fila,
-          creadaEn: fila.created_at,
-        }),
-      ),
-    };
-  };
-
-  const estadoEstaVacio = (estado) =>
-    estado.movimientos.length === 0 && estado.planificaciones.length === 0;
-
-  const inicializar = async (usuarioAutenticado) => {
-    if (!almacenamientoLocalAccesible) {
-      throw new Error("El almacenamiento local no está disponible.");
-    }
-    usuario = usuarioAutenticado;
-
-    const propietarioLocal = window.localStorage.getItem(clavePropietario);
-    const estadoPendiente = window.localStorage.getItem(clavePendiente);
-    const remoto = await leerEstadoRemoto();
-    if (estadoPendiente !== null) {
-      const pendiente = JSON.parse(estadoPendiente);
-      if (pendiente.userId !== usuario.id) {
-        throw new Error(
-          "Hay cambios pendientes asociados a otra cuenta. Inicia sesión con esa cuenta para sincronizarlos.",
-        );
-      }
-      datos = {
-        version: 1,
-        movimientos: pendiente.estado.movimientos.map(normalizarMovimiento),
-        planificaciones: pendiente.estado.planificaciones.map(
-          normalizarPlanificacion,
-        ),
-      };
-      await sincronizarEstado(
-        datos,
-        pendiente.eliminados || { movimientos: [], planificaciones: [] },
-      );
-      window.localStorage.removeItem(clavePendiente);
-    } else if (
-      propietarioLocal !== usuario.id &&
-      propietarioLocal !== null
-    ) {
-      datos = remoto;
-    } else if (datosLocalesInvalidos) {
-      if (estadoEstaVacio(remoto)) {
-        throw new Error(
-          "Los datos locales no se pueden leer y la cuenta de Supabase no tiene una copia para recuperar.",
-        );
-      }
-      datos = remoto;
-    } else if (estadoEstaVacio(remoto) && !estadoEstaVacio(datos)) {
-      window.localStorage.setItem(
-        clavePendiente,
-        serializarPendiente(datos, { movimientos: [], planificaciones: [] }),
-      );
-      await sincronizarEstado(datos, {
-        movimientos: [],
-        planificaciones: [],
-      });
-      window.localStorage.removeItem(clavePendiente);
-    } else {
-      datos = remoto;
-    }
-
-    guardarLocalmente(datos);
-    disponible = true;
-    estadoAlmacenamiento.hidden = true;
-    estadoAlmacenamiento.textContent = "";
-    window.localStorage.setItem(clavePropietario, usuario.id);
     const periodoActual = obtenerFechaLocal().slice(0, 7);
     const movimientos = datos.movimientos.filter(
       (movimiento) => obtenerPeriodoFecha(movimiento.fecha) >= periodoActual,
@@ -482,62 +265,33 @@
       movimientos.length !== datos.movimientos.length ||
       planificaciones.length !== datos.planificaciones.length
     ) {
-      const eliminados = {
-        movimientos: datos.movimientos
-          .filter((movimiento) => !movimientos.includes(movimiento))
-          .map((movimiento) => movimiento.id),
-        planificaciones: datos.planificaciones
-          .filter(
-            (planificacion) => !planificaciones.includes(planificacion),
-          )
-          .map((planificacion) => planificacion.id),
-      };
-      datos = { ...datos, movimientos, planificaciones };
-      guardarLocalmente(datos);
-      window.localStorage.setItem(
-        clavePendiente,
-        serializarPendiente(datos, eliminados),
-      );
-      await sincronizarEstado(datos, eliminados);
-      window.localStorage.removeItem(clavePendiente);
+      const datosActualizados = { ...datos, movimientos, planificaciones };
+      try {
+        guardarLocalmente(datosActualizados);
+        datos = datosActualizados;
+      } catch (error) {
+        disponible = false;
+        mostrarError(
+          "No se pudieron actualizar los datos locales. La edición está desactivada para evitar perder datos.",
+          error,
+        );
+        return false;
+      }
     }
+
+    estadoAlmacenamiento.hidden = true;
+    estadoAlmacenamiento.textContent = "";
+    return true;
   };
 
   const guardar = (cambios) => {
-    if (!disponible || !usuario) {
+    if (!disponible) {
       return false;
     }
     const nuevosDatos = { ...datos, ...cambios };
-    const idsPresentes = (elementos) =>
-      new Set(elementos.map((elemento) => elemento.id));
-    const eliminados = {
-      movimientos: Object.prototype.hasOwnProperty.call(
-        cambios,
-        "movimientos",
-      )
-        ? datos.movimientos
-            .filter(
-              (movimiento) =>
-                !idsPresentes(cambios.movimientos).has(movimiento.id),
-            )
-            .map((movimiento) => movimiento.id)
-        : [],
-      planificaciones: Object.prototype.hasOwnProperty.call(
-        cambios,
-        "planificaciones",
-      )
-        ? datos.planificaciones
-            .filter(
-              (planificacion) =>
-                !idsPresentes(cambios.planificaciones).has(planificacion.id),
-            )
-            .map((planificacion) => planificacion.id)
-        : [],
-    };
     try {
       guardarLocalmente(nuevosDatos);
       datos = nuevosDatos;
-      programarSincronizacion(eliminados);
       return true;
     } catch (error) {
       mostrarError(
@@ -554,10 +308,6 @@
     },
     inicializar,
     generarId,
-    esperarSincronizacion: async () => {
-      await colaSincronizacion;
-      return window.localStorage.getItem(clavePendiente) === null;
-    },
     obtenerMovimientos: () => copiarDatos(datos.movimientos),
     obtenerPlanificaciones: () => copiarDatos(datos.planificaciones),
     guardarMovimientos: (movimientos) =>
